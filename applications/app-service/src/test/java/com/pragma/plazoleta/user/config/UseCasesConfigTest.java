@@ -1,4 +1,4 @@
-package co.com.bancolombia.config;
+package com.pragma.plazoleta.user.config;
 
 import org.junit.jupiter.api.Test;
 import org.springframework.context.annotation.AnnotationConfigApplicationContext;

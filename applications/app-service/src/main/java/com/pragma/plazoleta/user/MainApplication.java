@@ -1,4 +1,4 @@
-package co.com.bancolombia;
+package com.pragma.plazoleta.user;
 
 import org.springframework.boot.SpringApplication;
 import org.springframework.boot.autoconfigure.SpringBootApplication;
