@@ -1,0 +1,23 @@
+package com.pragma.plazoleta.user.model.exception;
+
+public enum ErrorMessage {
+
+    REQUIRED_FIELD("%s is required"),
+    EMAIL_ALREADY_EXISTS("This email is already registered"),
+    EMAIL_INVALID_FORMAT("Incorrect email structure"),
+    CELLPHONE_INVALID_FORMAT("The phone number must not be longer than 13 characters and must consist only of " +
+            "digits and an optional +"),
+    IDENTITY_DOCUMENT_INVALID_FORMAT("The identity document number must consist solely of numbers"),
+    ROLE_NOT_CONFIGURED("Role %s is not configured"),
+    USER_UNDERAGE("The user must be at least %s years old");
+
+    private final String template;
+
+    ErrorMessage(String template) {
+        this.template = template;
+    }
+
+    public String format(Object... args) {
+        return String.format(template, args);
+    }
+}
