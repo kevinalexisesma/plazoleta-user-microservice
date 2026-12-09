@@ -13,7 +13,7 @@ class RoleDataMapperTest {
         Role role = Role.builder()
                 .id(2L)
                 .name("OWNER")
-                .description("Restaurant owner")
+                .description("Propietario de restaurante")
                 .build();
 
         RoleData roleData = RoleDataMapper.toData(role);
@@ -26,7 +26,7 @@ class RoleDataMapperTest {
         RoleData roleData = RoleData.builder()
                 .id(2L)
                 .name("OWNER")
-                .description("Restaurant owner")
+                .description("Propietario de restaurante")
                 .build();
 
         Role role = RoleDataMapper.toDomain(roleData);

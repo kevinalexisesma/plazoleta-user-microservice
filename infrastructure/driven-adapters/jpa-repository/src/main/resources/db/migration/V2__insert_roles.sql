@@ -1,5 +1,5 @@
 INSERT INTO roles (nombre, descripcion) VALUES
-    ('ADMIN', 'Food court administrator'),
-    ('OWNER', 'Restaurant owner'),
-    ('EMPLOYEE', 'Restaurant employee'),
-    ('CLIENT', 'Food court customer');
+    ('ADMIN', 'Administrador de la plazoleta'),
+    ('OWNER', 'Propietario de restaurante'),
+    ('EMPLOYEE', 'Empleado de restaurante'),
+    ('CLIENT', 'Cliente de la plazoleta');

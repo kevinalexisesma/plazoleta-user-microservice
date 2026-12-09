@@ -45,7 +45,7 @@ class UserRestMapperTest {
                 .birthDate(LocalDate.of(1995, 4, 10))
                 .email("ana.diaz@mail.com")
                 .password("$2a$10$hashedSecret")
-                .role(Role.builder().id(2L).name("OWNER").description("Restaurant owner").build())
+                .role(Role.builder().id(2L).name("OWNER").description("Propietario de restaurante").build())
                 .build();
 
         UserResponse response = UserRestMapper.toResponse(user);

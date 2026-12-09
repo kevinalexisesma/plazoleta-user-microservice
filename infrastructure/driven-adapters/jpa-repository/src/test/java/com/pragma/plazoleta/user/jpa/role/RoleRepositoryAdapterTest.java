@@ -28,7 +28,7 @@ class RoleRepositoryAdapterTest {
         RoleData ownerRoleData = RoleData.builder()
                 .id(2L)
                 .name(OWNER_ROLE_NAME)
-                .description("Restaurant owner")
+                .description("Propietario de restaurante")
                 .build();
         when(roleDataRepository.findByName(OWNER_ROLE_NAME)).thenReturn(Optional.of(ownerRoleData));
 
