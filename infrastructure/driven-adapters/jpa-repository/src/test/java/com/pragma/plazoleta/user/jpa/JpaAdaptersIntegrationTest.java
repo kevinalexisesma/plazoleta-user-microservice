@@ -24,11 +24,6 @@ import java.time.LocalDate;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
-/**
- * Runs the adapters against a real MySQL started by Testcontainers: checks that the Flyway
- * migrations run, that the JPA entities match the tables and that the email constraint is translated.
- * It is skipped when Docker is not available.
- */
 @DataJpaTest(properties = "spring.jpa.hibernate.ddl-auto=validate")
 @Import({UserRepositoryAdapter.class, RoleRepositoryAdapter.class})
 @Testcontainers(disabledWithoutDocker = true)

@@ -13,6 +13,5 @@ dependencies {
 }
 
 pitest {
-    // The integration test starts a MySQL container: too slow to rerun for every mutation
     excludedTestClasses = ['*IntegrationTest']
 }
