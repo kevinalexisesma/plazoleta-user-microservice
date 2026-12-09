@@ -1,0 +1,100 @@
+package com.pragma.plazoleta.user.jpa;
+
+import com.pragma.plazoleta.user.jpa.role.RoleRepositoryAdapter;
+import com.pragma.plazoleta.user.jpa.user.UserRepositoryAdapter;
+import com.pragma.plazoleta.user.model.exception.AlreadyExistsException;
+import com.pragma.plazoleta.user.model.exception.ErrorMessage;
+import com.pragma.plazoleta.user.model.role.Role;
+import com.pragma.plazoleta.user.model.user.User;
+import jakarta.persistence.EntityManager;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.ValueSource;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.boot.data.jpa.test.autoconfigure.DataJpaTest;
+import org.springframework.boot.testcontainers.service.connection.ServiceConnection;
+import org.springframework.context.annotation.Import;
+import org.springframework.dao.DataIntegrityViolationException;
+import org.testcontainers.junit.jupiter.Container;
+import org.testcontainers.junit.jupiter.Testcontainers;
+import org.testcontainers.mysql.MySQLContainer;
+
+import java.time.LocalDate;
+
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
+
+/**
+ * Runs the adapters against a real MySQL started by Testcontainers: checks that the Flyway
+ * migrations run, that the JPA entities match the tables and that the email constraint is translated.
+ * It is skipped when Docker is not available.
+ */
+@DataJpaTest(properties = "spring.jpa.hibernate.ddl-auto=validate")
+@Import({UserRepositoryAdapter.class, RoleRepositoryAdapter.class})
+@Testcontainers(disabledWithoutDocker = true)
+class JpaAdaptersIntegrationTest {
+
+    private static final String OWNER_ROLE_NAME = "OWNER";
+
+    @Container
+    @ServiceConnection
+    static final MySQLContainer MYSQL = new MySQLContainer("mysql:8.4");
+
+    @Autowired
+    private UserRepositoryAdapter userRepositoryAdapter;
+
+    @Autowired
+    private RoleRepositoryAdapter roleRepositoryAdapter;
+
+    @Autowired
+    private EntityManager entityManager;
+
+    private User newOwner(String email) {
+        Role ownerRole = roleRepositoryAdapter.findByName(OWNER_ROLE_NAME).orElseThrow();
+        return User.builder()
+                .name("Ana")
+                .lastName("Diaz")
+                .identityDocument("1090123456")
+                .cellPhone("+573005698325")
+                .birthDate(LocalDate.of(1995, 4, 10))
+                .email(email)
+                .password("$2a$10$hashedSecret")
+                .role(ownerRole)
+                .build();
+    }
+
+    @ParameterizedTest
+    @ValueSource(strings = {"ADMIN", "OWNER", "EMPLOYEE", "CLIENT"})
+    void shouldFindRoleSeededByMigrations(String roleName) {
+        assertThat(roleRepositoryAdapter.findByName(roleName))
+                .get()
+                .extracting(Role::getName)
+                .isEqualTo(roleName);
+    }
+
+    @Test
+    void shouldSaveUserAndReadItBackFromDatabase() {
+        User owner = newOwner("ana.diaz@mail.com");
+
+        User savedOwner = userRepositoryAdapter.save(owner);
+            entityManager.flush();
+        entityManager.clear();
+
+        assertThat(savedOwner.getId()).isNotNull();
+        assertThat(userRepositoryAdapter.findByEmail("ana.diaz@mail.com"))
+                .get()
+                .usingRecursiveComparison()
+                .isEqualTo(savedOwner);
+    }
+
+    @Test
+    void shouldThrowAlreadyExistsWhenEmailIsAlreadySaved() {
+        userRepositoryAdapter.save(newOwner("repeated@mail.com"));
+        User ownerWithSameEmail = newOwner("repeated@mail.com");
+
+        assertThatThrownBy(() -> userRepositoryAdapter.save(ownerWithSameEmail))
+                .isInstanceOf(AlreadyExistsException.class)
+                .hasMessage(ErrorMessage.EMAIL_ALREADY_EXISTS.format())
+                .hasCauseInstanceOf(DataIntegrityViolationException.class);
+    }
+}
