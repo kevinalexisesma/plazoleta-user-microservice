@@ -5,6 +5,8 @@ import com.pragma.plazoleta.user.api.dto.UserResponse;
 import com.pragma.plazoleta.user.api.error.GlobalErrorHandler;
 import com.pragma.plazoleta.user.api.handler.UserHandler;
 import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.Parameter;
+import io.swagger.v3.oas.annotations.enums.ParameterIn;
 import io.swagger.v3.oas.annotations.media.Content;
 import io.swagger.v3.oas.annotations.media.Schema;
 import io.swagger.v3.oas.annotations.parameters.RequestBody;
@@ -81,11 +83,62 @@ public class UserRouterRest {
                                     )
                             }
                     )
+            ),
+            @RouterOperation(
+                    path = USER_BY_ID_PATH,
+                    method = RequestMethod.GET,
+                    operation = @Operation(
+                            operationId = "getUserById",
+                            summary = "Get a user account by its id",
+                            tags = USERS_TAG,
+                            parameters = @Parameter(
+                                    name = "id",
+                                    in = ParameterIn.PATH,
+                                    required = true,
+                                    description = "User id",
+                                    schema = @Schema(type = "integer", format = "int64")
+                            ),
+                            responses = {
+                                    @ApiResponse(
+                                            responseCode = "200",
+                                            description = "User found",
+                                            content = @Content(
+                                                    mediaType = MediaType.APPLICATION_JSON_VALUE,
+                                                    schema = @Schema(implementation = UserResponse.class)
+                                            )
+                                    ),
+                                    @ApiResponse(
+                                            responseCode = "400",
+                                            description = "User id is not a number",
+                                            content = @Content(
+                                                    mediaType = MediaType.APPLICATION_PROBLEM_JSON_VALUE,
+                                                    schema = @Schema(implementation = ProblemDetail.class)
+                                            )
+                                    ),
+                                    @ApiResponse(
+                                            responseCode = "404",
+                                            description = "User not found",
+                                            content = @Content(
+                                                    mediaType = MediaType.APPLICATION_PROBLEM_JSON_VALUE,
+                                                    schema = @Schema(implementation = ProblemDetail.class)
+                                            )
+                                    ),
+                                    @ApiResponse(
+                                            responseCode = "500",
+                                            description = "Unexpected error",
+                                            content = @Content(
+                                                    mediaType = MediaType.APPLICATION_PROBLEM_JSON_VALUE,
+                                                    schema = @Schema(implementation = ProblemDetail.class)
+                                            )
+                                    )
+                            }
+                    )
             )
     })
     public RouterFunction<ServerResponse> userRoutes(UserHandler userHandler, GlobalErrorHandler globalErrorHandler) {
         return route()
                 .POST(OWNERS_PATH, userHandler::createOwner)
+                .GET(USER_BY_ID_PATH, userHandler::getUserById)
                 .onError(Exception.class, globalErrorHandler::handle)
                 .build();
     }
