@@ -10,7 +10,8 @@ public enum ErrorMessage {
     IDENTITY_DOCUMENT_INVALID_FORMAT("The identity document number must consist solely of numbers"),
     PASSWORD_TOO_LONG("The password must not exceed %s bytes"),
     ROLE_NOT_CONFIGURED("Role %s is not configured"),
-    USER_UNDERAGE("The user must be at least %s years old");
+    USER_UNDERAGE("The user must be at least %s years old"),
+    USER_NOT_FOUND("User %s not found");
 
     private final String template;
 

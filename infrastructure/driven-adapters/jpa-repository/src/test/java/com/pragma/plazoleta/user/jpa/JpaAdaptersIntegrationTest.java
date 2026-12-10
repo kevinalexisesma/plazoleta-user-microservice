@@ -20,6 +20,7 @@ import org.testcontainers.junit.jupiter.Testcontainers;
 import org.testcontainers.mysql.MySQLContainer;
 
 import java.time.LocalDate;
+import java.util.Optional;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
@@ -72,7 +73,7 @@ class JpaAdaptersIntegrationTest {
         User owner = newOwner("ana.diaz@mail.com");
 
         User savedOwner = userRepositoryAdapter.save(owner);
-            entityManager.flush();
+        entityManager.flush();
         entityManager.clear();
 
         assertThat(savedOwner.getId()).isNotNull();
@@ -80,6 +81,29 @@ class JpaAdaptersIntegrationTest {
                 .get()
                 .usingRecursiveComparison()
                 .isEqualTo(savedOwner);
+    }
+
+    @Test
+    void shouldFindSavedUserByIdWithItsRole() {
+        User savedOwner = userRepositoryAdapter.save(newOwner("find.by.id@mail.com"));
+        entityManager.flush();
+        entityManager.clear();
+
+        Optional<User> foundOwner = userRepositoryAdapter.findById(savedOwner.getId());
+
+        assertThat(foundOwner)
+                .get()
+                .usingRecursiveComparison()
+                .isEqualTo(savedOwner);
+        assertThat(foundOwner)
+                .get()
+                .extracting(user -> user.getRole().getName())
+                .isEqualTo(OWNER_ROLE_NAME);
+    }
+
+    @Test
+    void shouldReturnEmptyWhenIdIsNotSaved() {
+        assertThat(userRepositoryAdapter.findById(Long.MAX_VALUE)).isEmpty();
     }
 
     @Test
