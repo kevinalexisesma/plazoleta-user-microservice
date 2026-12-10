@@ -28,6 +28,7 @@ import static org.mockito.Mockito.when;
 class UserRepositoryAdapterTest {
 
     private static final String EMAIL = "ana.diaz@mail.com";
+    private static final Long USER_ID = 1L;
 
     @Mock
     private UserDataRepository userDataRepository;
@@ -131,6 +132,25 @@ class UserRepositoryAdapterTest {
         when(userDataRepository.findByEmail(EMAIL)).thenReturn(Optional.empty());
 
         Optional<User> user = userRepositoryAdapter.findByEmail(EMAIL);
+
+        assertThat(user).isEmpty();
+    }
+
+    @Test
+    void shouldReturnMappedUserWhenIdExists() {
+        UserData savedOwnerData = savedOwnerData();
+        when(userDataRepository.findById(USER_ID)).thenReturn(Optional.of(savedOwnerData));
+
+        Optional<User> user = userRepositoryAdapter.findById(USER_ID);
+
+        assertThat(user).get().usingRecursiveComparison().isEqualTo(savedOwnerData);
+    }
+
+    @Test
+    void shouldReturnEmptyWhenIdDoesNotExist() {
+        when(userDataRepository.findById(USER_ID)).thenReturn(Optional.empty());
+
+        Optional<User> user = userRepositoryAdapter.findById(USER_ID);
 
         assertThat(user).isEmpty();
     }

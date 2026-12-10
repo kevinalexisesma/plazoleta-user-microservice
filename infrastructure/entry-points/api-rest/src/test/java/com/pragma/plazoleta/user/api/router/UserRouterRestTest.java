@@ -9,6 +9,7 @@ import com.pragma.plazoleta.user.model.exception.NotFoundException;
 import com.pragma.plazoleta.user.model.role.Role;
 import com.pragma.plazoleta.user.model.user.User;
 import com.pragma.plazoleta.user.usecase.createowner.CreateOwnerUseCase;
+import com.pragma.plazoleta.user.usecase.getuserbyid.GetUserByIdUseCase;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -32,6 +33,7 @@ import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.verifyNoInteractions;
 import static org.mockito.Mockito.when;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.content;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.header;
@@ -57,6 +59,9 @@ class UserRouterRestTest {
     @Mock
     private CreateOwnerUseCase createOwnerUseCase;
 
+    @Mock
+    private GetUserByIdUseCase getUserByIdUseCase;
+
     @Captor
     private ArgumentCaptor<User> ownerCaptor;
 
@@ -64,7 +69,7 @@ class UserRouterRestTest {
 
     @BeforeEach
     void setUp() {
-        UserHandler userHandler = new UserHandler(createOwnerUseCase);
+        UserHandler userHandler = new UserHandler(createOwnerUseCase, getUserByIdUseCase);
         UserRouterRest userRouterRest = new UserRouterRest();
         mockMvc = MockMvcBuilders
                 .routerFunctions(userRouterRest.userRoutes(userHandler, new GlobalErrorHandler()))
@@ -174,5 +179,41 @@ class UserRouterRestTest {
                 .andExpect(jsonPath("$.status").value(415));
 
         verifyNoInteractions(createOwnerUseCase);
+    }
+
+    @Test
+    void shouldReturnUserWithoutPasswordWhenIdExists() throws Exception {
+        when(getUserByIdUseCase.getUserById(1L)).thenReturn(savedOwner());
+
+        mockMvc.perform(get(UserRouterRest.USER_BY_ID_PATH, 1))
+                .andExpect(status().isOk())
+                .andExpect(content().contentTypeCompatibleWith(MediaType.APPLICATION_JSON))
+                .andExpect(jsonPath("$.id").value(1))
+                .andExpect(jsonPath("$.name").value("Ana"))
+                .andExpect(jsonPath("$.email").value("ana.diaz@mail.com"))
+                .andExpect(jsonPath("$.role").value("OWNER"))
+                .andExpect(jsonPath("$.password").doesNotExist());
+    }
+
+    @Test
+    void shouldReturnNotFoundWhenUserDoesNotExist() throws Exception {
+        when(getUserByIdUseCase.getUserById(99L)).thenThrow(new NotFoundException("User 99 not found"));
+
+        mockMvc.perform(get(UserRouterRest.USER_BY_ID_PATH, 99))
+                .andExpect(status().isNotFound())
+                .andExpect(content().contentType(MediaType.APPLICATION_PROBLEM_JSON))
+                .andExpect(jsonPath("$.detail").value("User 99 not found"))
+                .andExpect(jsonPath("$.instance").value("/api/v1/users/99"));
+    }
+
+    @ParameterizedTest
+    @ValueSource(strings = {"abc", "1.5", "99999999999999999999"})
+    void shouldReturnBadRequestWhenIdIsNotANumber(String invalidId) throws Exception {
+        mockMvc.perform(get(UserRouterRest.USER_BY_ID_PATH, invalidId))
+                .andExpect(status().isBadRequest())
+                .andExpect(content().contentType(MediaType.APPLICATION_PROBLEM_JSON))
+                .andExpect(jsonPath("$.detail").value("The user id must be a number"));
+
+        verifyNoInteractions(getUserByIdUseCase);
     }
 }

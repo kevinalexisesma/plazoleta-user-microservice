@@ -4,6 +4,7 @@ import com.pragma.plazoleta.user.api.error.GlobalErrorHandler;
 import com.pragma.plazoleta.user.api.handler.UserHandler;
 import com.pragma.plazoleta.user.api.router.UserRouterRest;
 import com.pragma.plazoleta.user.usecase.createowner.CreateOwnerUseCase;
+import com.pragma.plazoleta.user.usecase.getuserbyid.GetUserByIdUseCase;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -19,9 +20,13 @@ import org.springframework.web.context.WebApplicationContext;
 class OpenApiDocumentationTest {
 
     private static final String CREATE_OWNER_OPERATION = "$.paths['/api/v1/users/owners'].post";
+    private static final String GET_USER_BY_ID_OPERATION = "$.paths['/api/v1/users/{id}'].get";
 
     @MockitoBean
     private CreateOwnerUseCase createOwnerUseCase;
+
+    @MockitoBean
+    private GetUserByIdUseCase getUserByIdUseCase;
 
     @Autowired
     private WebApplicationContext context;
@@ -48,6 +53,22 @@ class OpenApiDocumentationTest {
                 .jsonPath(CREATE_OWNER_OPERATION + ".responses['500']").exists()
                 .jsonPath("$.components.schemas.CreateOwnerRequest.properties.password").exists()
                 .jsonPath("$.components.schemas.UserResponse.properties.password").doesNotExist();
+    }
+
+    @Test
+    void shouldDocumentGetUserByIdOperation() {
+        client.get()
+                .uri("/v3/api-docs")
+                .exchange()
+                .expectStatus().isOk()
+                .expectBody()
+                .jsonPath(GET_USER_BY_ID_OPERATION + ".operationId").isEqualTo("getUserById")
+                .jsonPath(GET_USER_BY_ID_OPERATION + ".parameters[0].name").isEqualTo("id")
+                .jsonPath(GET_USER_BY_ID_OPERATION + ".parameters[0].in").isEqualTo("path")
+                .jsonPath(GET_USER_BY_ID_OPERATION + ".responses['200']").exists()
+                .jsonPath(GET_USER_BY_ID_OPERATION + ".responses['400']").exists()
+                .jsonPath(GET_USER_BY_ID_OPERATION + ".responses['404']").exists()
+                .jsonPath(GET_USER_BY_ID_OPERATION + ".responses['500']").exists();
     }
 
     @Test

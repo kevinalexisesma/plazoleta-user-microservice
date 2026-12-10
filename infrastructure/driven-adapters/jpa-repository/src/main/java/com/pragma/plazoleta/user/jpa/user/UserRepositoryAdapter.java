@@ -38,6 +38,12 @@ public class UserRepositoryAdapter implements UserRepository {
                 .map(UserDataMapper::toDomain);
     }
 
+    @Override
+    public Optional<User> findById(Long id) {
+        return userDataRepository.findById(id)
+                .map(UserDataMapper::toDomain);
+    }
+
     private boolean isEmailUniqueViolation(DataIntegrityViolationException exception) {
         String detail = exception.getMostSpecificCause().getMessage();
         return detail != null && detail.contains(EMAIL_UNIQUE_CONSTRAINT);
