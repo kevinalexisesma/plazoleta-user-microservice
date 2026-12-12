@@ -12,6 +12,12 @@ import static org.assertj.core.api.Assertions.assertThat;
 
 class UserDataMapperTest {
 
+    private static final RoleData OWNER_ROLE_DATA = RoleData.builder()
+            .id(2L)
+            .name(Role.OWNER.name())
+            .description("Propietario de restaurante")
+            .build();
+
     @Test
     void shouldMapEveryFieldFromUserToData() {
         User user = User.builder()
@@ -23,12 +29,13 @@ class UserDataMapperTest {
                 .birthDate(LocalDate.of(1995, 4, 10))
                 .email("ana.diaz@mail.com")
                 .password("$2a$10$hashedSecret")
-                .role(Role.builder().id(2L).name("OWNER").description("Propietario de restaurante").build())
+                .role(Role.OWNER)
                 .build();
 
-        UserData userData = UserDataMapper.toData(user);
+        UserData userData = UserDataMapper.toData(user, OWNER_ROLE_DATA);
 
-        assertThat(userData).usingRecursiveComparison().isEqualTo(user);
+        assertThat(userData).usingRecursiveComparison().ignoringFields("role").isEqualTo(user);
+        assertThat(userData.getRole()).isSameAs(OWNER_ROLE_DATA);
     }
 
     @Test
@@ -42,11 +49,12 @@ class UserDataMapperTest {
                 .birthDate(LocalDate.of(1995, 4, 10))
                 .email("ana.diaz@mail.com")
                 .password("$2a$10$hashedSecret")
-                .role(RoleData.builder().id(2L).name("OWNER").description("Propietario de restaurante").build())
+                .role(OWNER_ROLE_DATA)
                 .build();
 
         User user = UserDataMapper.toDomain(userData);
 
-        assertThat(user).usingRecursiveComparison().isEqualTo(userData);
+        assertThat(user).usingRecursiveComparison().ignoringFields("role").isEqualTo(userData);
+        assertThat(user.getRole()).isEqualTo(Role.OWNER);
     }
 }

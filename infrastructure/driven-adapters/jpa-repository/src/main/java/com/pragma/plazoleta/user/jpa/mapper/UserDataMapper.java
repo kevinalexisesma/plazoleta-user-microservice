@@ -1,13 +1,15 @@
 package com.pragma.plazoleta.user.jpa.mapper;
 
+import com.pragma.plazoleta.user.jpa.role.RoleData;
 import com.pragma.plazoleta.user.jpa.user.UserData;
+import com.pragma.plazoleta.user.model.role.Role;
 import com.pragma.plazoleta.user.model.user.User;
 
 public final class UserDataMapper {
 
     private UserDataMapper() {}
 
-    public static UserData toData(User user) {
+    public static UserData toData(User user, RoleData roleData) {
         return UserData.builder()
                 .id(user.getId())
                 .name(user.getName())
@@ -17,7 +19,7 @@ public final class UserDataMapper {
                 .birthDate(user.getBirthDate())
                 .email(user.getEmail())
                 .password(user.getPassword())
-                .role(RoleDataMapper.toData(user.getRole()))
+                .role(roleData)
                 .build();
     }
 
@@ -31,7 +33,7 @@ public final class UserDataMapper {
                 .birthDate(userData.getBirthDate())
                 .email(userData.getEmail())
                 .password(userData.getPassword())
-                .role(RoleDataMapper.toDomain(userData.getRole()))
+                .role(Role.valueOf(userData.getRole().getName()))
                 .build();
     }
 }

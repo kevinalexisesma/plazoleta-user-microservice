@@ -1,8 +1,10 @@
 package com.pragma.plazoleta.user.jpa.user;
 
 import com.pragma.plazoleta.user.jpa.role.RoleData;
+import com.pragma.plazoleta.user.jpa.role.RoleDataRepository;
 import com.pragma.plazoleta.user.model.exception.AlreadyExistsException;
 import com.pragma.plazoleta.user.model.exception.ErrorMessage;
+import com.pragma.plazoleta.user.model.exception.MissingConfigurationException;
 import com.pragma.plazoleta.user.model.role.Role;
 import com.pragma.plazoleta.user.model.user.User;
 import org.junit.jupiter.api.Test;
@@ -24,6 +26,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.verifyNoInteractions;
 import static org.mockito.Mockito.when;
 
 @ExtendWith(MockitoExtension.class)
@@ -32,9 +35,17 @@ class UserRepositoryAdapterTest {
     private static final String EMAIL = "ana.diaz@mail.com";
     private static final String IDENTITY_DOCUMENT = "1090123456";
     private static final Long USER_ID = 1L;
+    private static final RoleData OWNER_ROLE_DATA = RoleData.builder()
+            .id(2L)
+            .name(Role.OWNER.name())
+            .description("Propietario de restaurante")
+            .build();
 
     @Mock
     private UserDataRepository userDataRepository;
+
+    @Mock
+    private RoleDataRepository roleDataRepository;
 
     @InjectMocks
     private UserRepositoryAdapter userRepositoryAdapter;
@@ -51,13 +62,19 @@ class UserRepositoryAdapterTest {
                 .birthDate(LocalDate.of(1995, 4, 10))
                 .email(EMAIL)
                 .password("$2a$10$hashedSecret")
-                .role(Role.builder().id(2L).name("OWNER").description("Propietario de restaurante").build())
+                .role(Role.OWNER)
+                .build();
+    }
+
+    private static User savedOwner() {
+        return newOwner().toBuilder()
+                .id(USER_ID)
                 .build();
     }
 
     private static UserData savedOwnerData() {
         return UserData.builder()
-                .id(1L)
+                .id(USER_ID)
                 .name("Ana")
                 .lastName("Diaz")
                 .identityDocument("1090123456")
@@ -65,7 +82,7 @@ class UserRepositoryAdapterTest {
                 .birthDate(LocalDate.of(1995, 4, 10))
                 .email(EMAIL)
                 .password("$2a$10$hashedSecret")
-                .role(RoleData.builder().id(2L).name("OWNER").description("Propietario de restaurante").build())
+                .role(OWNER_ROLE_DATA)
                 .build();
     }
 
@@ -73,23 +90,42 @@ class UserRepositoryAdapterTest {
         return new DataIntegrityViolationException("could not execute statement", new SQLException(databaseMessage));
     }
 
+    private void givenOwnerRoleIsConfigured() {
+        when(roleDataRepository.findByName(Role.OWNER.name())).thenReturn(Optional.of(OWNER_ROLE_DATA));
+    }
+
     @Test
     void shouldSendMappedUserToRepositoryAndReturnSavedUser() {
         User owner = newOwner();
-        UserData savedOwnerData = savedOwnerData();
-        when(userDataRepository.save(any(UserData.class))).thenReturn(savedOwnerData);
+        givenOwnerRoleIsConfigured();
+        when(userDataRepository.save(any(UserData.class))).thenReturn(savedOwnerData());
 
         User savedOwner = userRepositoryAdapter.save(owner);
 
         verify(userDataRepository).save(userDataCaptor.capture());
-        assertThat(userDataCaptor.getValue()).usingRecursiveComparison().isEqualTo(owner);
-        assertThat(savedOwner).usingRecursiveComparison().isEqualTo(savedOwnerData);
+        UserData sentOwnerData = userDataCaptor.getValue();
+        assertThat(sentOwnerData).usingRecursiveComparison().ignoringFields("role").isEqualTo(owner);
+        assertThat(sentOwnerData.getRole()).isSameAs(OWNER_ROLE_DATA);
+        assertThat(savedOwner).usingRecursiveComparison().isEqualTo(savedOwner());
+    }
+
+    @Test
+    void shouldThrowAndNotSaveWhenRoleIsNotConfigured() {
+        when(roleDataRepository.findByName(Role.OWNER.name())).thenReturn(Optional.empty());
+        User owner = newOwner();
+
+        assertThatThrownBy(() -> userRepositoryAdapter.save(owner))
+                .isInstanceOf(MissingConfigurationException.class)
+                .hasMessage("Role OWNER is not configured");
+
+        verifyNoInteractions(userDataRepository);
     }
 
     @Test
     void shouldThrowAlreadyExistsWhenEmailUniqueConstraintIsViolated() {
         DataIntegrityViolationException violation = integrityViolation(
                 "Duplicate entry 'ana.diaz@mail.com' for key 'usuarios.uk_usuarios_correo'");
+        givenOwnerRoleIsConfigured();
         when(userDataRepository.save(any(UserData.class))).thenThrow(violation);
         User owner = newOwner();
 
@@ -103,6 +139,7 @@ class UserRepositoryAdapterTest {
     void shouldThrowAlreadyExistsWhenIdentityDocumentUniqueConstraintIsViolated() {
         DataIntegrityViolationException violation = integrityViolation(
                 "Duplicate entry '1090123456' for key 'usuarios.uk_usuarios_numero_documento'");
+        givenOwnerRoleIsConfigured();
         when(userDataRepository.save(any(UserData.class))).thenThrow(violation);
         User owner = newOwner();
 
@@ -116,6 +153,7 @@ class UserRepositoryAdapterTest {
     void shouldRethrowWhenAnotherConstraintIsViolated() {
         DataIntegrityViolationException violation = integrityViolation(
                 "Cannot add or update a child row: a foreign key constraint fails (fk_usuarios_roles)");
+        givenOwnerRoleIsConfigured();
         when(userDataRepository.save(any(UserData.class))).thenThrow(violation);
         User owner = newOwner();
 
@@ -126,6 +164,7 @@ class UserRepositoryAdapterTest {
     @Test
     void shouldRethrowWhenViolationHasNoDetail() {
         DataIntegrityViolationException violation = integrityViolation(null);
+        givenOwnerRoleIsConfigured();
         when(userDataRepository.save(any(UserData.class))).thenThrow(violation);
         User owner = newOwner();
 
@@ -135,12 +174,11 @@ class UserRepositoryAdapterTest {
 
     @Test
     void shouldReturnMappedUserWhenEmailExists() {
-        UserData savedOwnerData = savedOwnerData();
-        when(userDataRepository.findByEmail(EMAIL)).thenReturn(Optional.of(savedOwnerData));
+        when(userDataRepository.findByEmail(EMAIL)).thenReturn(Optional.of(savedOwnerData()));
 
         Optional<User> user = userRepositoryAdapter.findByEmail(EMAIL);
 
-        assertThat(user).get().usingRecursiveComparison().isEqualTo(savedOwnerData);
+        assertThat(user).get().usingRecursiveComparison().isEqualTo(savedOwner());
     }
 
     @Test
@@ -162,12 +200,11 @@ class UserRepositoryAdapterTest {
 
     @Test
     void shouldReturnMappedUserWhenIdExists() {
-        UserData savedOwnerData = savedOwnerData();
-        when(userDataRepository.findById(USER_ID)).thenReturn(Optional.of(savedOwnerData));
+        when(userDataRepository.findById(USER_ID)).thenReturn(Optional.of(savedOwnerData()));
 
         Optional<User> user = userRepositoryAdapter.findById(USER_ID);
 
-        assertThat(user).get().usingRecursiveComparison().isEqualTo(savedOwnerData);
+        assertThat(user).get().usingRecursiveComparison().isEqualTo(savedOwner());
     }
 
     @Test

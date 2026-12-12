@@ -1,17 +1,9 @@
 package com.pragma.plazoleta.user.model.role;
 
-import lombok.Builder;
-import lombok.AllArgsConstructor;
-import lombok.Getter;
-import lombok.Setter;
+public enum Role {
 
-@Getter
-@Setter
-@AllArgsConstructor
-@Builder(toBuilder = true)
-public class Role {
-
-    private Long id;
-    private String name;
-    private String description;
+    ADMIN,
+    OWNER,
+    EMPLOYEE,
+    CLIENT
 }

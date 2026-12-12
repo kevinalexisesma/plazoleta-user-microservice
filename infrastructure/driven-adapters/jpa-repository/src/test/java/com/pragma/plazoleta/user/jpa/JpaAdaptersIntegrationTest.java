@@ -1,6 +1,7 @@
 package com.pragma.plazoleta.user.jpa;
 
-import com.pragma.plazoleta.user.jpa.role.RoleRepositoryAdapter;
+import com.pragma.plazoleta.user.jpa.role.RoleData;
+import com.pragma.plazoleta.user.jpa.role.RoleDataRepository;
 import com.pragma.plazoleta.user.jpa.user.UserRepositoryAdapter;
 import com.pragma.plazoleta.user.model.exception.AlreadyExistsException;
 import com.pragma.plazoleta.user.model.exception.ErrorMessage;
@@ -8,8 +9,6 @@ import com.pragma.plazoleta.user.model.role.Role;
 import com.pragma.plazoleta.user.model.user.User;
 import jakarta.persistence.EntityManager;
 import org.junit.jupiter.api.Test;
-import org.junit.jupiter.params.ParameterizedTest;
-import org.junit.jupiter.params.provider.ValueSource;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.data.jpa.test.autoconfigure.DataJpaTest;
 import org.springframework.boot.testcontainers.service.connection.ServiceConnection;
@@ -20,17 +19,17 @@ import org.testcontainers.junit.jupiter.Testcontainers;
 import org.testcontainers.mysql.MySQLContainer;
 
 import java.time.LocalDate;
+import java.util.Arrays;
+import java.util.List;
 import java.util.Optional;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 @DataJpaTest(properties = "spring.jpa.hibernate.ddl-auto=validate")
-@Import({UserRepositoryAdapter.class, RoleRepositoryAdapter.class})
+@Import(UserRepositoryAdapter.class)
 @Testcontainers(disabledWithoutDocker = true)
 class JpaAdaptersIntegrationTest {
-
-    private static final String OWNER_ROLE_NAME = "OWNER";
 
     @Container
     @ServiceConnection
@@ -40,13 +39,12 @@ class JpaAdaptersIntegrationTest {
     private UserRepositoryAdapter userRepositoryAdapter;
 
     @Autowired
-    private RoleRepositoryAdapter roleRepositoryAdapter;
+    private RoleDataRepository roleDataRepository;
 
     @Autowired
     private EntityManager entityManager;
 
-    private User newOwner(String email, String identityDocument) {
-        Role ownerRole = roleRepositoryAdapter.findByName(OWNER_ROLE_NAME).orElseThrow();
+    private static User newOwner(String email, String identityDocument) {
         return User.builder()
                 .name("Ana")
                 .lastName("Diaz")
@@ -55,17 +53,19 @@ class JpaAdaptersIntegrationTest {
                 .birthDate(LocalDate.of(1995, 4, 10))
                 .email(email)
                 .password("$2a$10$hashedSecret")
-                .role(ownerRole)
+                .role(Role.OWNER)
                 .build();
     }
 
-    @ParameterizedTest
-    @ValueSource(strings = {"ADMIN", "OWNER", "EMPLOYEE", "CLIENT"})
-    void shouldFindRoleSeededByMigrations(String roleName) {
-        assertThat(roleRepositoryAdapter.findByName(roleName))
-                .get()
-                .extracting(Role::getName)
-                .isEqualTo(roleName);
+    @Test
+    void shouldSeedExactlyTheRolesKnownByTheDomain() {
+        List<String> domainRoleNames = Arrays.stream(Role.values())
+                .map(Role::name)
+                .toList();
+
+        assertThat(roleDataRepository.findAll())
+                .extracting(RoleData::getName)
+                .containsExactlyInAnyOrderElementsOf(domainRoleNames);
     }
 
     @Test
@@ -97,8 +97,8 @@ class JpaAdaptersIntegrationTest {
                 .isEqualTo(savedOwner);
         assertThat(foundOwner)
                 .get()
-                .extracting(user -> user.getRole().getName())
-                .isEqualTo(OWNER_ROLE_NAME);
+                .extracting(User::getRole)
+                .isEqualTo(Role.OWNER);
     }
 
     @Test

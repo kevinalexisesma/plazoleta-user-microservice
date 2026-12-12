@@ -2,9 +2,7 @@ package com.pragma.plazoleta.user.usecase.createowner;
 
 import com.pragma.plazoleta.user.model.exception.AlreadyExistsException;
 import com.pragma.plazoleta.user.model.exception.DomainValidationException;
-import com.pragma.plazoleta.user.model.exception.MissingConfigurationException;
 import com.pragma.plazoleta.user.model.role.Role;
-import com.pragma.plazoleta.user.model.role.gateways.RoleRepository;
 import com.pragma.plazoleta.user.model.security.gateways.PasswordHasher;
 import com.pragma.plazoleta.user.model.user.User;
 import com.pragma.plazoleta.user.model.user.gateways.UserRepository;
@@ -30,7 +28,6 @@ import static org.mockito.Mockito.when;
 @ExtendWith(MockitoExtension.class)
 class CreateOwnerUseCaseTest {
 
-    private static final String OWNER_ROLE_NAME = "OWNER";
     private static final String EMAIL = "ana.diaz@mail.com";
     private static final String IDENTITY_DOCUMENT = "1090123456";
     private static final String RAW_PASSWORD = "secret123";
@@ -38,9 +35,6 @@ class CreateOwnerUseCaseTest {
 
     @Mock
     private UserRepository userRepository;
-
-    @Mock
-    private RoleRepository roleRepository;
 
     @Mock
     private PasswordHasher passwordHasher;
@@ -71,16 +65,6 @@ class CreateOwnerUseCaseTest {
         when(userRepository.existsByIdentityDocument(IDENTITY_DOCUMENT)).thenReturn(false);
     }
 
-    private Role givenOwnerRoleExists() {
-        Role ownerRole = Role.builder()
-                .id(2L)
-                .name(OWNER_ROLE_NAME)
-                .description("Propietario de restaurante")
-                .build();
-        when(roleRepository.findByName(OWNER_ROLE_NAME)).thenReturn(Optional.of(ownerRole));
-        return ownerRole;
-    }
-
     private void givenPasswordIsHashed() {
         when(passwordHasher.hash(RAW_PASSWORD)).thenReturn(HASHED_PASSWORD);
     }
@@ -92,7 +76,6 @@ class CreateOwnerUseCaseTest {
                 .build();
         givenEmailIsNotRegistered();
         givenIdentityDocumentIsNotRegistered();
-        givenOwnerRoleExists();
         givenPasswordIsHashed();
         when(userRepository.save(any(User.class))).thenReturn(savedOwner);
 
@@ -105,7 +88,6 @@ class CreateOwnerUseCaseTest {
     void shouldSaveOwnerWithHashedPasswordAndOwnerRole() {
         givenEmailIsNotRegistered();
         givenIdentityDocumentIsNotRegistered();
-        Role ownerRole = givenOwnerRoleExists();
         givenPasswordIsHashed();
 
         createOwnerUseCase.createOwner(validOwner());
@@ -113,22 +95,17 @@ class CreateOwnerUseCaseTest {
         verify(userRepository).save(userCaptor.capture());
         User ownerToSave = userCaptor.getValue();
         assertThat(ownerToSave.getPassword()).isEqualTo(HASHED_PASSWORD);
-        assertThat(ownerToSave.getRole()).isSameAs(ownerRole);
+        assertThat(ownerToSave.getRole()).isEqualTo(Role.OWNER);
     }
 
     @Test
     void shouldIgnoreIdAndRoleSentInTheRequest() {
-        Role adminRole = Role.builder()
-                .id(1L)
-                .name("ADMIN")
-                .build();
         User request = validOwner().toBuilder()
                 .id(99L)
-                .role(adminRole)
+                .role(Role.ADMIN)
                 .build();
         givenEmailIsNotRegistered();
         givenIdentityDocumentIsNotRegistered();
-        Role ownerRole = givenOwnerRoleExists();
         givenPasswordIsHashed();
 
         createOwnerUseCase.createOwner(request);
@@ -136,7 +113,7 @@ class CreateOwnerUseCaseTest {
         verify(userRepository).save(userCaptor.capture());
         User ownerToSave = userCaptor.getValue();
         assertThat(ownerToSave.getId()).isNull();
-        assertThat(ownerToSave.getRole()).isSameAs(ownerRole);
+        assertThat(ownerToSave.getRole()).isEqualTo(Role.OWNER);
     }
 
     @Test
@@ -149,7 +126,7 @@ class CreateOwnerUseCaseTest {
                 .isInstanceOf(DomainValidationException.class)
                 .hasMessage("Incorrect email structure");
 
-        verifyNoInteractions(userRepository, roleRepository, passwordHasher);
+        verifyNoInteractions(userRepository, passwordHasher);
     }
 
     @Test
@@ -162,7 +139,7 @@ class CreateOwnerUseCaseTest {
                 .isInstanceOf(DomainValidationException.class)
                 .hasMessage("The user must be at least 18 years old");
 
-        verifyNoInteractions(userRepository, roleRepository, passwordHasher);
+        verifyNoInteractions(userRepository, passwordHasher);
     }
 
     @Test
@@ -177,7 +154,7 @@ class CreateOwnerUseCaseTest {
                 .hasMessage("This email is already registered");
 
         verify(userRepository, never()).save(any(User.class));
-        verifyNoInteractions(roleRepository, passwordHasher);
+        verifyNoInteractions(passwordHasher);
     }
 
     @Test
@@ -188,20 +165,6 @@ class CreateOwnerUseCaseTest {
         assertThatThrownBy(() -> createOwnerUseCase.createOwner(validOwner()))
                 .isInstanceOf(AlreadyExistsException.class)
                 .hasMessage("This identity document is already registered");
-
-        verify(userRepository, never()).save(any(User.class));
-        verifyNoInteractions(roleRepository, passwordHasher);
-    }
-
-    @Test
-    void shouldThrowAndNotSaveWhenOwnerRoleIsNotConfigured() {
-        givenEmailIsNotRegistered();
-        givenIdentityDocumentIsNotRegistered();
-        when(roleRepository.findByName(OWNER_ROLE_NAME)).thenReturn(Optional.empty());
-
-        assertThatThrownBy(() -> createOwnerUseCase.createOwner(validOwner()))
-                .isInstanceOf(MissingConfigurationException.class)
-                .hasMessage("Role OWNER is not configured");
 
         verify(userRepository, never()).save(any(User.class));
         verifyNoInteractions(passwordHasher);

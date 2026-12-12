@@ -25,7 +25,6 @@ import java.net.URI;
 public class UserHandler {
 
     private static final String MISSING_BODY_MESSAGE = "Request body is missing";
-    private static final String ID_VARIABLE = "id";
     private static final String INVALID_ID_MESSAGE = "The user id must be a number";
 
     private final CreateOwnerUseCase createOwnerUseCase;
@@ -64,7 +63,7 @@ public class UserHandler {
     }
 
     private static Long pathId(ServerRequest request) {
-        String id = request.pathVariable(ID_VARIABLE);
+        String id = request.pathVariable(UserRouterRest.USER_ID_VARIABLE);
         try {
             return Long.valueOf(id);
         } catch (NumberFormatException exception) {
