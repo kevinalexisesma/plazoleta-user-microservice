@@ -7,6 +7,8 @@ import com.pragma.plazoleta.user.model.role.Role;
 import com.pragma.plazoleta.user.model.user.User;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.ValueSource;
 import org.mockito.ArgumentCaptor;
 import org.mockito.Captor;
 import org.mockito.InjectMocks;
@@ -28,6 +30,7 @@ import static org.mockito.Mockito.when;
 class UserRepositoryAdapterTest {
 
     private static final String EMAIL = "ana.diaz@mail.com";
+    private static final String IDENTITY_DOCUMENT = "1090123456";
     private static final Long USER_ID = 1L;
 
     @Mock
@@ -97,6 +100,19 @@ class UserRepositoryAdapterTest {
     }
 
     @Test
+    void shouldThrowAlreadyExistsWhenIdentityDocumentUniqueConstraintIsViolated() {
+        DataIntegrityViolationException violation = integrityViolation(
+                "Duplicate entry '1090123456' for key 'usuarios.uk_usuarios_numero_documento'");
+        when(userDataRepository.save(any(UserData.class))).thenThrow(violation);
+        User owner = newOwner();
+
+        assertThatThrownBy(() -> userRepositoryAdapter.save(owner))
+                .isInstanceOf(AlreadyExistsException.class)
+                .hasMessage(ErrorMessage.IDENTITY_DOCUMENT_ALREADY_EXISTS.format())
+                .hasCause(violation);
+    }
+
+    @Test
     void shouldRethrowWhenAnotherConstraintIsViolated() {
         DataIntegrityViolationException violation = integrityViolation(
                 "Cannot add or update a child row: a foreign key constraint fails (fk_usuarios_roles)");
@@ -134,6 +150,14 @@ class UserRepositoryAdapterTest {
         Optional<User> user = userRepositoryAdapter.findByEmail(EMAIL);
 
         assertThat(user).isEmpty();
+    }
+
+    @ParameterizedTest
+    @ValueSource(booleans = {true, false})
+    void shouldDelegateIdentityDocumentExistenceToRepository(boolean isRegistered) {
+        when(userDataRepository.existsByIdentityDocument(IDENTITY_DOCUMENT)).thenReturn(isRegistered);
+
+        assertThat(userRepositoryAdapter.existsByIdentityDocument(IDENTITY_DOCUMENT)).isEqualTo(isRegistered);
     }
 
     @Test

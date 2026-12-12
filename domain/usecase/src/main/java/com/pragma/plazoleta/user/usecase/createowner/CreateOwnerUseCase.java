@@ -24,6 +24,7 @@ public class CreateOwnerUseCase {
         UserValidator.validateCommonFields(owner);
         UserValidator.validateLegalAge(owner.getBirthDate());
         validateEmailIsNotRegistered(owner.getEmail());
+        validateIdentityDocumentIsNotRegistered(owner.getIdentityDocument());
 
         User ownerToSave = owner.toBuilder()
                 .id(null)
@@ -37,6 +38,12 @@ public class CreateOwnerUseCase {
     private void validateEmailIsNotRegistered(String email) {
         if (userRepository.findByEmail(email).isPresent()) {
             throw new AlreadyExistsException(ErrorMessage.EMAIL_ALREADY_EXISTS.format());
+        }
+    }
+
+    private void validateIdentityDocumentIsNotRegistered(String identityDocument) {
+        if (userRepository.existsByIdentityDocument(identityDocument)) {
+            throw new AlreadyExistsException(ErrorMessage.IDENTITY_DOCUMENT_ALREADY_EXISTS.format());
         }
     }
 

@@ -10,5 +10,7 @@ public interface UserRepository {
 
     Optional<User> findByEmail(String email);
 
+    boolean existsByIdentityDocument(String identityDocument);
+
     Optional<User> findById(Long id);
 }

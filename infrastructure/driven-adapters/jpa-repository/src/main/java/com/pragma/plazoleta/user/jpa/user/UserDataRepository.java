@@ -7,4 +7,6 @@ import java.util.Optional;
 public interface UserDataRepository extends JpaRepository<UserData, Long> {
 
     Optional<UserData> findByEmail(String email);
+
+    boolean existsByIdentityDocument(String identityDocument);
 }

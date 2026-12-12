@@ -67,7 +67,7 @@ public class UserRouterRest {
                                     ),
                                     @ApiResponse(
                                             responseCode = "409",
-                                            description = "Email already registered",
+                                            description = "Email or identity document already registered",
                                             content = @Content(
                                                     mediaType = MediaType.APPLICATION_PROBLEM_JSON_VALUE,
                                                     schema = @Schema(implementation = ProblemDetail.class)
