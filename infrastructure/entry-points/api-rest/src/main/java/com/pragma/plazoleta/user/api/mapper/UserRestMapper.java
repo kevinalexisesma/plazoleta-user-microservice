@@ -29,7 +29,7 @@ public final class UserRestMapper {
                 user.getCellPhone(),
                 user.getBirthDate(),
                 user.getEmail(),
-                user.getRole().getName()
+                user.getRole().name()
         );
     }
 }

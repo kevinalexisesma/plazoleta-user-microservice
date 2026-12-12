@@ -32,7 +32,7 @@ class GetUserByIdUseCaseTest {
         User storedUser = User.builder()
                 .id(USER_ID)
                 .name("Ana")
-                .role(Role.builder().id(2L).name("OWNER").build())
+                .role(Role.OWNER)
                 .build();
         when(userRepository.findById(USER_ID)).thenReturn(Optional.of(storedUser));
 

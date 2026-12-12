@@ -26,9 +26,10 @@ import static org.springframework.web.servlet.function.RouterFunctions.route;
 @Configuration
 public class UserRouterRest {
 
+    public static final String USER_ID_VARIABLE = "id";
     public static final String USERS_PATH = "/api/v1/users";
     public static final String OWNERS_PATH = USERS_PATH + "/owners";
-    public static final String USER_BY_ID_PATH = USERS_PATH + "/{id}";
+    public static final String USER_BY_ID_PATH = USERS_PATH + "/{" + USER_ID_VARIABLE + "}";
 
     private static final String USERS_TAG = "Users";
 
@@ -92,7 +93,7 @@ public class UserRouterRest {
                             summary = "Get a user account by its id",
                             tags = USERS_TAG,
                             parameters = @Parameter(
-                                    name = "id",
+                                    name = USER_ID_VARIABLE,
                                     in = ParameterIn.PATH,
                                     required = true,
                                     description = "User id",
