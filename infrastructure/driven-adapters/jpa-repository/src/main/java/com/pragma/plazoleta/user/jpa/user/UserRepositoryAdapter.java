@@ -16,6 +16,7 @@ import java.util.Optional;
 public class UserRepositoryAdapter implements UserRepository {
 
     private static final String EMAIL_UNIQUE_CONSTRAINT = "uk_usuarios_correo";
+    private static final String IDENTITY_DOCUMENT_UNIQUE_CONSTRAINT = "uk_usuarios_numero_documento";
 
     private final UserDataRepository userDataRepository;
 
@@ -25,8 +26,11 @@ public class UserRepositoryAdapter implements UserRepository {
             UserData savedUser = userDataRepository.save(UserDataMapper.toData(user));
             return UserDataMapper.toDomain(savedUser);
         } catch (DataIntegrityViolationException exception) {
-            if (isEmailUniqueViolation(exception)) {
+            if (isUniqueViolation(exception, EMAIL_UNIQUE_CONSTRAINT)) {
                 throw new AlreadyExistsException(ErrorMessage.EMAIL_ALREADY_EXISTS.format(), exception);
+            }
+            if (isUniqueViolation(exception, IDENTITY_DOCUMENT_UNIQUE_CONSTRAINT)) {
+                throw new AlreadyExistsException(ErrorMessage.IDENTITY_DOCUMENT_ALREADY_EXISTS.format(), exception);
             }
             throw exception;
         }
@@ -39,13 +43,18 @@ public class UserRepositoryAdapter implements UserRepository {
     }
 
     @Override
+    public boolean existsByIdentityDocument(String identityDocument) {
+        return userDataRepository.existsByIdentityDocument(identityDocument);
+    }
+
+    @Override
     public Optional<User> findById(Long id) {
         return userDataRepository.findById(id)
                 .map(UserDataMapper::toDomain);
     }
 
-    private boolean isEmailUniqueViolation(DataIntegrityViolationException exception) {
+    private boolean isUniqueViolation(DataIntegrityViolationException exception, String constraintName) {
         String detail = exception.getMostSpecificCause().getMessage();
-        return detail != null && detail.contains(EMAIL_UNIQUE_CONSTRAINT);
+        return detail != null && detail.contains(constraintName);
     }
 }

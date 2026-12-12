@@ -32,6 +32,7 @@ class CreateOwnerUseCaseTest {
 
     private static final String OWNER_ROLE_NAME = "OWNER";
     private static final String EMAIL = "ana.diaz@mail.com";
+    private static final String IDENTITY_DOCUMENT = "1090123456";
     private static final String RAW_PASSWORD = "secret123";
     private static final String HASHED_PASSWORD = "$2a$10$hashedSecret";
 
@@ -54,7 +55,7 @@ class CreateOwnerUseCaseTest {
         return User.builder()
                 .name("Ana")
                 .lastName("Diaz")
-                .identityDocument("1090123456")
+                .identityDocument(IDENTITY_DOCUMENT)
                 .cellPhone("+573005698325")
                 .birthDate(LocalDate.now().minusYears(30))
                 .email(EMAIL)
@@ -64,6 +65,10 @@ class CreateOwnerUseCaseTest {
 
     private void givenEmailIsNotRegistered() {
         when(userRepository.findByEmail(EMAIL)).thenReturn(Optional.empty());
+    }
+
+    private void givenIdentityDocumentIsNotRegistered() {
+        when(userRepository.existsByIdentityDocument(IDENTITY_DOCUMENT)).thenReturn(false);
     }
 
     private Role givenOwnerRoleExists() {
@@ -86,6 +91,7 @@ class CreateOwnerUseCaseTest {
                 .id(1L)
                 .build();
         givenEmailIsNotRegistered();
+        givenIdentityDocumentIsNotRegistered();
         givenOwnerRoleExists();
         givenPasswordIsHashed();
         when(userRepository.save(any(User.class))).thenReturn(savedOwner);
@@ -98,6 +104,7 @@ class CreateOwnerUseCaseTest {
     @Test
     void shouldSaveOwnerWithHashedPasswordAndOwnerRole() {
         givenEmailIsNotRegistered();
+        givenIdentityDocumentIsNotRegistered();
         Role ownerRole = givenOwnerRoleExists();
         givenPasswordIsHashed();
 
@@ -120,6 +127,7 @@ class CreateOwnerUseCaseTest {
                 .role(adminRole)
                 .build();
         givenEmailIsNotRegistered();
+        givenIdentityDocumentIsNotRegistered();
         Role ownerRole = givenOwnerRoleExists();
         givenPasswordIsHashed();
 
@@ -173,8 +181,22 @@ class CreateOwnerUseCaseTest {
     }
 
     @Test
+    void shouldThrowAndNotSaveWhenIdentityDocumentIsAlreadyRegistered() {
+        givenEmailIsNotRegistered();
+        when(userRepository.existsByIdentityDocument(IDENTITY_DOCUMENT)).thenReturn(true);
+
+        assertThatThrownBy(() -> createOwnerUseCase.createOwner(validOwner()))
+                .isInstanceOf(AlreadyExistsException.class)
+                .hasMessage("This identity document is already registered");
+
+        verify(userRepository, never()).save(any(User.class));
+        verifyNoInteractions(roleRepository, passwordHasher);
+    }
+
+    @Test
     void shouldThrowAndNotSaveWhenOwnerRoleIsNotConfigured() {
         givenEmailIsNotRegistered();
+        givenIdentityDocumentIsNotRegistered();
         when(roleRepository.findByName(OWNER_ROLE_NAME)).thenReturn(Optional.empty());
 
         assertThatThrownBy(() -> createOwnerUseCase.createOwner(validOwner()))

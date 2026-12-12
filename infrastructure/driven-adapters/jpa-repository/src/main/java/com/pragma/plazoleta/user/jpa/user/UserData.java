@@ -37,7 +37,7 @@ public class UserData {
     @Column(name = "apellido", nullable = false, length = 100)
     private String lastName;
 
-    @Column(name = "numero_documento", nullable = false, length = 20)
+    @Column(name = "numero_documento", nullable = false, unique = true, length = 20)
     private String identityDocument;
 
     @Column(name = "celular", nullable = false, length = 13)

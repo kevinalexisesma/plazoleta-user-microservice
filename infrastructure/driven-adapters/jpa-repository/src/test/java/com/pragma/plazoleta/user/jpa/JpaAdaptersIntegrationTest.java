@@ -45,12 +45,12 @@ class JpaAdaptersIntegrationTest {
     @Autowired
     private EntityManager entityManager;
 
-    private User newOwner(String email) {
+    private User newOwner(String email, String identityDocument) {
         Role ownerRole = roleRepositoryAdapter.findByName(OWNER_ROLE_NAME).orElseThrow();
         return User.builder()
                 .name("Ana")
                 .lastName("Diaz")
-                .identityDocument("1090123456")
+                .identityDocument(identityDocument)
                 .cellPhone("+573005698325")
                 .birthDate(LocalDate.of(1995, 4, 10))
                 .email(email)
@@ -70,7 +70,7 @@ class JpaAdaptersIntegrationTest {
 
     @Test
     void shouldSaveUserAndReadItBackFromDatabase() {
-        User owner = newOwner("ana.diaz@mail.com");
+        User owner = newOwner("ana.diaz@mail.com", "1090123456");
 
         User savedOwner = userRepositoryAdapter.save(owner);
         entityManager.flush();
@@ -85,7 +85,7 @@ class JpaAdaptersIntegrationTest {
 
     @Test
     void shouldFindSavedUserByIdWithItsRole() {
-        User savedOwner = userRepositoryAdapter.save(newOwner("find.by.id@mail.com"));
+        User savedOwner = userRepositoryAdapter.save(newOwner("find.by.id@mail.com", "1090123457"));
         entityManager.flush();
         entityManager.clear();
 
@@ -108,12 +108,32 @@ class JpaAdaptersIntegrationTest {
 
     @Test
     void shouldThrowAlreadyExistsWhenEmailIsAlreadySaved() {
-        userRepositoryAdapter.save(newOwner("repeated@mail.com"));
-        User ownerWithSameEmail = newOwner("repeated@mail.com");
+        userRepositoryAdapter.save(newOwner("repeated@mail.com", "1090123458"));
+        User ownerWithSameEmail = newOwner("repeated@mail.com", "1090123459");
 
         assertThatThrownBy(() -> userRepositoryAdapter.save(ownerWithSameEmail))
                 .isInstanceOf(AlreadyExistsException.class)
                 .hasMessage(ErrorMessage.EMAIL_ALREADY_EXISTS.format())
                 .hasCauseInstanceOf(DataIntegrityViolationException.class);
+    }
+
+    @Test
+    void shouldThrowAlreadyExistsWhenIdentityDocumentIsAlreadySaved() {
+        userRepositoryAdapter.save(newOwner("first.owner@mail.com", "1090123460"));
+        User ownerWithSameIdentityDocument = newOwner("second.owner@mail.com", "1090123460");
+
+        assertThatThrownBy(() -> userRepositoryAdapter.save(ownerWithSameIdentityDocument))
+                .isInstanceOf(AlreadyExistsException.class)
+                .hasMessage(ErrorMessage.IDENTITY_DOCUMENT_ALREADY_EXISTS.format())
+                .hasCauseInstanceOf(DataIntegrityViolationException.class);
+    }
+
+    @Test
+    void shouldTellWhetherIdentityDocumentIsAlreadySaved() {
+        userRepositoryAdapter.save(newOwner("document.owner@mail.com", "1090123461"));
+        entityManager.flush();
+
+        assertThat(userRepositoryAdapter.existsByIdentityDocument("1090123461")).isTrue();
+        assertThat(userRepositoryAdapter.existsByIdentityDocument("1090123462")).isFalse();
     }
 }
