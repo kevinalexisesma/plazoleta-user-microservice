@@ -6,6 +6,7 @@ import com.pragma.plazoleta.user.api.handler.AuthHandler;
 import com.pragma.plazoleta.user.api.handler.UserHandler;
 import com.pragma.plazoleta.user.api.router.AuthRouterRest;
 import com.pragma.plazoleta.user.api.router.UserRouterRest;
+import com.pragma.plazoleta.user.usecase.createclient.CreateClientUseCase;
 import com.pragma.plazoleta.user.usecase.createemployee.CreateEmployeeUseCase;
 import com.pragma.plazoleta.user.usecase.createowner.CreateOwnerUseCase;
 import com.pragma.plazoleta.user.usecase.getuserbyid.GetUserByIdUseCase;
@@ -36,6 +37,9 @@ class OpenApiDocumentationTest {
 
     @MockitoBean
     private CreateEmployeeUseCase createEmployeeUseCase;
+
+    @MockitoBean
+    private CreateClientUseCase createClientUseCase;
 
     @MockitoBean
     private GetUserByIdUseCase getUserByIdUseCase;

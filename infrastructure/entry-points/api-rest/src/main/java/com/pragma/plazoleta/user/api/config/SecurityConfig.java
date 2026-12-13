@@ -43,7 +43,8 @@ public class SecurityConfig {
                 .sessionManagement(session -> session.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
                 .authorizeHttpRequests(authorize -> authorize
                         .requestMatchers(PUBLIC_PATHS).permitAll()
-                        .requestMatchers(HttpMethod.POST, AuthRouterRest.LOGIN_PATH).permitAll()
+                        .requestMatchers(
+                                HttpMethod.POST, AuthRouterRest.LOGIN_PATH, UserRouterRest.CLIENTS_PATH).permitAll()
                         .requestMatchers(HttpMethod.POST, UserRouterRest.OWNERS_PATH).hasAuthority(Role.ADMIN.name())
                         .requestMatchers(HttpMethod.POST, UserRouterRest.EMPLOYEES_PATH).hasAuthority(Role.OWNER.name())
                         .requestMatchers(HttpMethod.GET, UserRouterRest.USER_BY_ID_PATH).hasAuthority(Role.ADMIN.name())

@@ -1,5 +1,6 @@
 package com.pragma.plazoleta.user.api.mapper;
 
+import com.pragma.plazoleta.user.api.dto.CreateClientRequest;
 import com.pragma.plazoleta.user.api.dto.CreateEmployeeRequest;
 import com.pragma.plazoleta.user.api.dto.CreateOwnerRequest;
 import com.pragma.plazoleta.user.api.dto.UserResponse;
@@ -30,6 +31,17 @@ public final class UserRestMapper {
                 .email(request.email())
                 .password(request.password())
                 .restaurantId(request.restaurantId())
+                .build();
+    }
+
+    public static User toDomain(CreateClientRequest request) {
+        return User.builder()
+                .name(request.name())
+                .lastName(request.lastName())
+                .identityDocument(request.identityDocument())
+                .cellPhone(request.cellPhone())
+                .email(request.email())
+                .password(request.password())
                 .build();
     }
 
