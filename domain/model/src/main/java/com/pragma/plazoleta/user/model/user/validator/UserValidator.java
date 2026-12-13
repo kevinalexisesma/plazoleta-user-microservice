@@ -30,6 +30,11 @@ public final class UserValidator {
         validateIdentityDocumentFormat(user.getIdentityDocument());
     }
 
+    public static void validateCredentials(String email, String password) {
+        validateRequired("email", email);
+        validateRequired("password", password);
+    }
+
     public static void validateLegalAge(LocalDate birthDate) {
         if (birthDate == null) {
             throw new DomainValidationException(ErrorMessage.REQUIRED_FIELD.format("birthDate"));

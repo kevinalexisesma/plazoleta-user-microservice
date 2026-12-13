@@ -178,6 +178,30 @@ class UserValidatorTest {
     }
 
     @Test
+    void shouldNotThrowWhenCredentialsArePresent() {
+        assertThatCode(() -> UserValidator.validateCredentials("ana.diaz@mail.com", "secret123"))
+                .doesNotThrowAnyException();
+    }
+
+    @ParameterizedTest
+    @NullAndEmptySource
+    @ValueSource(strings = BLANK)
+    void shouldThrowWhenCredentialsEmailIsMissing(String email) {
+        assertThatThrownBy(() -> UserValidator.validateCredentials(email, "secret123"))
+                .isInstanceOf(DomainValidationException.class)
+                .hasMessage("email is required");
+    }
+
+    @ParameterizedTest
+    @NullAndEmptySource
+    @ValueSource(strings = BLANK)
+    void shouldThrowWhenCredentialsPasswordIsMissing(String password) {
+        assertThatThrownBy(() -> UserValidator.validateCredentials("ana.diaz@mail.com", password))
+                .isInstanceOf(DomainValidationException.class)
+                .hasMessage("password is required");
+    }
+
+    @Test
     void shouldThrowWhenBirthDateIsNull() {
         assertThatThrownBy(() -> UserValidator.validateLegalAge(null))
                 .isInstanceOf(DomainValidationException.class)

@@ -18,13 +18,18 @@ public class BCryptPasswordHasher implements PasswordHasher {
 
     @Override
     public String hash(String rawPassword) {
-        validateLength(rawPassword);
+        if (isTooLong(rawPassword)) {
+            throw new DomainValidationException(ErrorMessage.PASSWORD_TOO_LONG.format(MAX_PASSWORD_BYTES));
+        }
         return bcryptEncoder.encode(rawPassword);
     }
 
-    private static void validateLength(String rawPassword) {
-        if (rawPassword.getBytes(StandardCharsets.UTF_8).length > MAX_PASSWORD_BYTES) {
-            throw new DomainValidationException(ErrorMessage.PASSWORD_TOO_LONG.format(MAX_PASSWORD_BYTES));
-        }
+    @Override
+    public boolean isMatch(String rawPassword, String hashedPassword) {
+        return !isTooLong(rawPassword) && bcryptEncoder.matches(rawPassword, hashedPassword);
+    }
+
+    private static boolean isTooLong(String rawPassword) {
+        return rawPassword.getBytes(StandardCharsets.UTF_8).length > MAX_PASSWORD_BYTES;
     }
 }

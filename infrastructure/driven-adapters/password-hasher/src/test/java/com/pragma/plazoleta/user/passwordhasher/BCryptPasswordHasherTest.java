@@ -62,4 +62,27 @@ class BCryptPasswordHasherTest {
                 .isInstanceOf(DomainValidationException.class)
                 .hasMessage(ErrorMessage.PASSWORD_TOO_LONG.format(MAX_PASSWORD_BYTES));
     }
+
+    @Test
+    void shouldMatchRawPasswordAgainstItsHash() {
+        String hash = BCRYPT_VERIFIER.encode(RAW_PASSWORD);
+
+        assertThat(passwordHasher.isMatch(RAW_PASSWORD, hash)).isTrue();
+    }
+
+    @Test
+    void shouldNotMatchDifferentPassword() {
+        String hash = BCRYPT_VERIFIER.encode(RAW_PASSWORD);
+
+        assertThat(passwordHasher.isMatch("secret124", hash)).isFalse();
+    }
+
+    @Test
+    void shouldNotMatchPasswordLongerThanMaxBytesEvenIfBCryptWouldAcceptIt() {
+        String longestPassword = "a".repeat(MAX_PASSWORD_BYTES);
+        String hash = BCRYPT_VERIFIER.encode(longestPassword);
+
+        assertThat(BCRYPT_VERIFIER.matches(longestPassword + "b", hash)).isTrue();
+        assertThat(passwordHasher.isMatch(longestPassword + "b", hash)).isFalse();
+    }
 }
