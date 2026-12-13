@@ -2,6 +2,7 @@ package com.pragma.plazoleta.user.api.error;
 
 import com.pragma.plazoleta.user.model.exception.AlreadyExistsException;
 import com.pragma.plazoleta.user.model.exception.DomainValidationException;
+import com.pragma.plazoleta.user.model.exception.InvalidCredentialsException;
 import com.pragma.plazoleta.user.model.exception.NotFoundException;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.http.HttpStatus;
@@ -36,6 +37,7 @@ public class GlobalErrorHandler {
             case DomainValidationException exception -> problem(HttpStatus.BAD_REQUEST, exception.getMessage());
             case AlreadyExistsException exception -> problem(HttpStatus.CONFLICT, exception.getMessage());
             case NotFoundException exception -> problem(HttpStatus.NOT_FOUND, exception.getMessage());
+            case InvalidCredentialsException exception -> problem(HttpStatus.UNAUTHORIZED, exception.getMessage());
             case HttpMessageNotReadableException _ -> problem(HttpStatus.BAD_REQUEST, MALFORMED_BODY_DETAIL);
             case ErrorResponse errorResponse -> errorResponse.getBody();
             default -> unexpectedError(error, request);

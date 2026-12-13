@@ -9,8 +9,6 @@ import com.pragma.plazoleta.user.usecase.getuserbyid.GetUserByIdUseCase;
 import jakarta.servlet.ServletException;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
-import org.springframework.http.converter.HttpMessageNotReadableException;
-import org.springframework.http.server.ServletServerHttpRequest;
 import org.springframework.stereotype.Component;
 import org.springframework.web.server.ResponseStatusException;
 import org.springframework.web.servlet.function.ServerRequest;
@@ -24,14 +22,13 @@ import java.net.URI;
 @RequiredArgsConstructor
 public class UserHandler {
 
-    private static final String MISSING_BODY_MESSAGE = "Request body is missing";
     private static final String INVALID_ID_MESSAGE = "The user id must be a number";
 
     private final CreateOwnerUseCase createOwnerUseCase;
     private final GetUserByIdUseCase getUserByIdUseCase;
 
     public ServerResponse createOwner(ServerRequest request) throws ServletException, IOException {
-        CreateOwnerRequest createOwnerRequest = readBody(request, CreateOwnerRequest.class);
+        CreateOwnerRequest createOwnerRequest = RequestBodyReader.readBody(request, CreateOwnerRequest.class);
         User savedOwner = createOwnerUseCase.createOwner(UserRestMapper.toDomain(createOwnerRequest));
 
         return ServerResponse.created(userLocation(savedOwner.getId()))
@@ -43,17 +40,6 @@ public class UserHandler {
 
         return ServerResponse.ok()
                 .body(UserRestMapper.toResponse(user));
-    }
-
-    private static <T> T readBody(ServerRequest request, Class<T> bodyType) throws ServletException, IOException {
-        T body = request.body(bodyType);
-        if (body == null) {
-            throw new HttpMessageNotReadableException(
-                    MISSING_BODY_MESSAGE,
-                    new ServletServerHttpRequest(request.servletRequest())
-            );
-        }
-        return body;
     }
 
     private static URI userLocation(Long userId) {

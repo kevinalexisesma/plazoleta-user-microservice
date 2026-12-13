@@ -1,5 +1,6 @@
 package com.pragma.plazoleta.user.api.router;
 
+import com.pragma.plazoleta.user.api.config.OpenApiConfig;
 import com.pragma.plazoleta.user.api.dto.CreateOwnerRequest;
 import com.pragma.plazoleta.user.api.dto.UserResponse;
 import com.pragma.plazoleta.user.api.error.GlobalErrorHandler;
@@ -11,6 +12,7 @@ import io.swagger.v3.oas.annotations.media.Content;
 import io.swagger.v3.oas.annotations.media.Schema;
 import io.swagger.v3.oas.annotations.parameters.RequestBody;
 import io.swagger.v3.oas.annotations.responses.ApiResponse;
+import io.swagger.v3.oas.annotations.security.SecurityRequirement;
 import org.springdoc.core.annotations.RouterOperation;
 import org.springdoc.core.annotations.RouterOperations;
 import org.springframework.context.annotation.Bean;
@@ -42,6 +44,7 @@ public class UserRouterRest {
                             operationId = "createOwner",
                             summary = "Create a restaurant owner account",
                             tags = USERS_TAG,
+                            security = @SecurityRequirement(name = OpenApiConfig.BEARER_AUTH_SCHEME),
                             requestBody = @RequestBody(
                                     required = true,
                                     content = @Content(
@@ -61,6 +64,22 @@ public class UserRouterRest {
                                     @ApiResponse(
                                             responseCode = "400",
                                             description = "Invalid owner data or malformed request body",
+                                            content = @Content(
+                                                    mediaType = MediaType.APPLICATION_PROBLEM_JSON_VALUE,
+                                                    schema = @Schema(implementation = ProblemDetail.class)
+                                            )
+                                    ),
+                                    @ApiResponse(
+                                            responseCode = "401",
+                                            description = "Missing, invalid or expired access token",
+                                            content = @Content(
+                                                    mediaType = MediaType.APPLICATION_PROBLEM_JSON_VALUE,
+                                                    schema = @Schema(implementation = ProblemDetail.class)
+                                            )
+                                    ),
+                                    @ApiResponse(
+                                            responseCode = "403",
+                                            description = "The caller is not an administrator",
                                             content = @Content(
                                                     mediaType = MediaType.APPLICATION_PROBLEM_JSON_VALUE,
                                                     schema = @Schema(implementation = ProblemDetail.class)
@@ -92,6 +111,7 @@ public class UserRouterRest {
                             operationId = "getUserById",
                             summary = "Get a user account by its id",
                             tags = USERS_TAG,
+                            security = @SecurityRequirement(name = OpenApiConfig.BEARER_AUTH_SCHEME),
                             parameters = @Parameter(
                                     name = USER_ID_VARIABLE,
                                     in = ParameterIn.PATH,
@@ -111,6 +131,22 @@ public class UserRouterRest {
                                     @ApiResponse(
                                             responseCode = "400",
                                             description = "User id is not a number",
+                                            content = @Content(
+                                                    mediaType = MediaType.APPLICATION_PROBLEM_JSON_VALUE,
+                                                    schema = @Schema(implementation = ProblemDetail.class)
+                                            )
+                                    ),
+                                    @ApiResponse(
+                                            responseCode = "401",
+                                            description = "Missing, invalid or expired access token",
+                                            content = @Content(
+                                                    mediaType = MediaType.APPLICATION_PROBLEM_JSON_VALUE,
+                                                    schema = @Schema(implementation = ProblemDetail.class)
+                                            )
+                                    ),
+                                    @ApiResponse(
+                                            responseCode = "403",
+                                            description = "The caller is not an administrator",
                                             content = @Content(
                                                     mediaType = MediaType.APPLICATION_PROBLEM_JSON_VALUE,
                                                     schema = @Schema(implementation = ProblemDetail.class)

@@ -18,6 +18,9 @@ spring:
   mvc:
     problemdetails:
       enabled: true
+jwt:
+  secret: "${JWT_SECRET}"
+  expiration: "${JWT_EXPIRATION:1h}"
 springdoc:
   api-docs:
     enabled: "${API_DOCS_ENABLED:true}"

@@ -12,7 +12,8 @@ public enum ErrorMessage {
     PASSWORD_TOO_LONG("The password must not exceed %s bytes"),
     ROLE_NOT_CONFIGURED("Role %s is not configured"),
     USER_UNDERAGE("The user must be at least %s years old"),
-    USER_NOT_FOUND("User %s not found");
+    USER_NOT_FOUND("User %s not found"),
+    INVALID_CREDENTIALS("Invalid credentials");
 
     private final String template;
 
