@@ -55,4 +55,7 @@ public class UserData {
     @ManyToOne(fetch = FetchType.EAGER, optional = false)
     @JoinColumn(name = "id_rol", nullable = false)
     private RoleData role;
+
+    @Column(name = "id_restaurante")
+    private Long restaurantId;
 }

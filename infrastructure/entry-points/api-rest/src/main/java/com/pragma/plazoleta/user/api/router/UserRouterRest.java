@@ -1,6 +1,7 @@
 package com.pragma.plazoleta.user.api.router;
 
 import com.pragma.plazoleta.user.api.config.OpenApiConfig;
+import com.pragma.plazoleta.user.api.dto.CreateEmployeeRequest;
 import com.pragma.plazoleta.user.api.dto.CreateOwnerRequest;
 import com.pragma.plazoleta.user.api.dto.UserResponse;
 import com.pragma.plazoleta.user.api.error.GlobalErrorHandler;
@@ -31,6 +32,7 @@ public class UserRouterRest {
     public static final String USER_ID_VARIABLE = "id";
     public static final String USERS_PATH = "/api/v1/users";
     public static final String OWNERS_PATH = USERS_PATH + "/owners";
+    public static final String EMPLOYEES_PATH = USERS_PATH + "/employees";
     public static final String USER_BY_ID_PATH = USERS_PATH + "/{" + USER_ID_VARIABLE + "}";
 
     private static final String USERS_TAG = "Users";
@@ -96,6 +98,82 @@ public class UserRouterRest {
                                     @ApiResponse(
                                             responseCode = "500",
                                             description = "Unexpected error",
+                                            content = @Content(
+                                                    mediaType = MediaType.APPLICATION_PROBLEM_JSON_VALUE,
+                                                    schema = @Schema(implementation = ProblemDetail.class)
+                                            )
+                                    )
+                            }
+                    )
+            ),
+            @RouterOperation(
+                    path = EMPLOYEES_PATH,
+                    method = RequestMethod.POST,
+                    operation = @Operation(
+                            operationId = "createEmployee",
+                            summary = "Create an employee account for a restaurant of the caller",
+                            tags = USERS_TAG,
+                            security = @SecurityRequirement(name = OpenApiConfig.BEARER_AUTH_SCHEME),
+                            requestBody = @RequestBody(
+                                    required = true,
+                                    content = @Content(
+                                            mediaType = MediaType.APPLICATION_JSON_VALUE,
+                                            schema = @Schema(implementation = CreateEmployeeRequest.class)
+                                    )
+                            ),
+                            responses = {
+                                    @ApiResponse(
+                                            responseCode = "201",
+                                            description = "Employee created",
+                                            content = @Content(
+                                                    mediaType = MediaType.APPLICATION_JSON_VALUE,
+                                                    schema = @Schema(implementation = UserResponse.class)
+                                            )
+                                    ),
+                                    @ApiResponse(
+                                            responseCode = "400",
+                                            description = "Invalid employee data, restaurant not found "
+                                                    + "or malformed request body",
+                                            content = @Content(
+                                                    mediaType = MediaType.APPLICATION_PROBLEM_JSON_VALUE,
+                                                    schema = @Schema(implementation = ProblemDetail.class)
+                                            )
+                                    ),
+                                    @ApiResponse(
+                                            responseCode = "401",
+                                            description = "Missing, invalid or expired access token",
+                                            content = @Content(
+                                                    mediaType = MediaType.APPLICATION_PROBLEM_JSON_VALUE,
+                                                    schema = @Schema(implementation = ProblemDetail.class)
+                                            )
+                                    ),
+                                    @ApiResponse(
+                                            responseCode = "403",
+                                            description = "The caller is not the owner of the restaurant",
+                                            content = @Content(
+                                                    mediaType = MediaType.APPLICATION_PROBLEM_JSON_VALUE,
+                                                    schema = @Schema(implementation = ProblemDetail.class)
+                                            )
+                                    ),
+                                    @ApiResponse(
+                                            responseCode = "409",
+                                            description = "Email or identity document already registered",
+                                            content = @Content(
+                                                    mediaType = MediaType.APPLICATION_PROBLEM_JSON_VALUE,
+                                                    schema = @Schema(implementation = ProblemDetail.class)
+                                            )
+                                    ),
+                                    @ApiResponse(
+                                            responseCode = "500",
+                                            description = "Unexpected error",
+                                            content = @Content(
+                                                    mediaType = MediaType.APPLICATION_PROBLEM_JSON_VALUE,
+                                                    schema = @Schema(implementation = ProblemDetail.class)
+                                            )
+                                    ),
+                                    @ApiResponse(
+                                            responseCode = "503",
+                                            description = "The food court service is not available",
                                             content = @Content(
                                                     mediaType = MediaType.APPLICATION_PROBLEM_JSON_VALUE,
                                                     schema = @Schema(implementation = ProblemDetail.class)
@@ -175,6 +253,7 @@ public class UserRouterRest {
     public RouterFunction<ServerResponse> userRoutes(UserHandler userHandler, GlobalErrorHandler globalErrorHandler) {
         return route()
                 .POST(OWNERS_PATH, userHandler::createOwner)
+                .POST(EMPLOYEES_PATH, userHandler::createEmployee)
                 .GET(USER_BY_ID_PATH, userHandler::getUserById)
                 .onError(Exception.class, globalErrorHandler::handle)
                 .build();

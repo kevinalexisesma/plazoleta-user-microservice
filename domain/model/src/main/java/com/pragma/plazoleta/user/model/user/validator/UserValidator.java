@@ -44,6 +44,12 @@ public final class UserValidator {
         }
     }
 
+    public static void validateRestaurantId(Long restaurantId) {
+        if (restaurantId == null) {
+            throw new DomainValidationException(ErrorMessage.REQUIRED_FIELD.format("restaurantId"));
+        }
+    }
+
     private static void validateRequired(String fieldName, String field) {
         if (field == null || field.isBlank()) {
             throw new DomainValidationException(ErrorMessage.REQUIRED_FIELD.format(fieldName));

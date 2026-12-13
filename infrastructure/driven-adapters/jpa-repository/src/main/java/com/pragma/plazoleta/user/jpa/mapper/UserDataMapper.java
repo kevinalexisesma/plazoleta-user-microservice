@@ -20,6 +20,7 @@ public final class UserDataMapper {
                 .email(user.getEmail())
                 .password(user.getPassword())
                 .role(roleData)
+                .restaurantId(user.getRestaurantId())
                 .build();
     }
 
@@ -34,6 +35,7 @@ public final class UserDataMapper {
                 .email(userData.getEmail())
                 .password(userData.getPassword())
                 .role(Role.valueOf(userData.getRole().getName()))
+                .restaurantId(userData.getRestaurantId())
                 .build();
     }
 }

@@ -202,6 +202,19 @@ class UserValidatorTest {
     }
 
     @Test
+    void shouldNotThrowWhenRestaurantIdIsPresent() {
+        assertThatCode(() -> UserValidator.validateRestaurantId(1L))
+                .doesNotThrowAnyException();
+    }
+
+    @Test
+    void shouldThrowWhenRestaurantIdIsNull() {
+        assertThatThrownBy(() -> UserValidator.validateRestaurantId(null))
+                .isInstanceOf(DomainValidationException.class)
+                .hasMessage("restaurantId is required");
+    }
+
+    @Test
     void shouldThrowWhenBirthDateIsNull() {
         assertThatThrownBy(() -> UserValidator.validateLegalAge(null))
                 .isInstanceOf(DomainValidationException.class)
