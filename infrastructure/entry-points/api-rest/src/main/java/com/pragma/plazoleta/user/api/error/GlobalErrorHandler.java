@@ -2,6 +2,8 @@ package com.pragma.plazoleta.user.api.error;
 
 import com.pragma.plazoleta.user.model.exception.AlreadyExistsException;
 import com.pragma.plazoleta.user.model.exception.DomainValidationException;
+import com.pragma.plazoleta.user.model.exception.ExternalServiceException;
+import com.pragma.plazoleta.user.model.exception.ForbiddenOperationException;
 import com.pragma.plazoleta.user.model.exception.InvalidCredentialsException;
 import com.pragma.plazoleta.user.model.exception.NotFoundException;
 import lombok.extern.slf4j.Slf4j;
@@ -38,10 +40,17 @@ public class GlobalErrorHandler {
             case AlreadyExistsException exception -> problem(HttpStatus.CONFLICT, exception.getMessage());
             case NotFoundException exception -> problem(HttpStatus.NOT_FOUND, exception.getMessage());
             case InvalidCredentialsException exception -> problem(HttpStatus.UNAUTHORIZED, exception.getMessage());
+            case ForbiddenOperationException exception -> problem(HttpStatus.FORBIDDEN, exception.getMessage());
+            case ExternalServiceException exception -> serviceUnavailable(exception, request);
             case HttpMessageNotReadableException _ -> problem(HttpStatus.BAD_REQUEST, MALFORMED_BODY_DETAIL);
             case ErrorResponse errorResponse -> errorResponse.getBody();
             default -> unexpectedError(error, request);
         };
+    }
+
+    private static ProblemDetail serviceUnavailable(ExternalServiceException exception, ServerRequest request) {
+        log.warn("External service unavailable processing {} {}", request.method(), request.path(), exception);
+        return problem(HttpStatus.SERVICE_UNAVAILABLE, exception.getMessage());
     }
 
     private static ProblemDetail unexpectedError(Throwable error, ServerRequest request) {

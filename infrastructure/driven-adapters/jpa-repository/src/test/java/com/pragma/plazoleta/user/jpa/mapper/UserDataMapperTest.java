@@ -30,6 +30,7 @@ class UserDataMapperTest {
                 .email("ana.diaz@mail.com")
                 .password("$2a$10$hashedSecret")
                 .role(Role.OWNER)
+                .restaurantId(3L)
                 .build();
 
         UserData userData = UserDataMapper.toData(user, OWNER_ROLE_DATA);
@@ -50,6 +51,7 @@ class UserDataMapperTest {
                 .email("ana.diaz@mail.com")
                 .password("$2a$10$hashedSecret")
                 .role(OWNER_ROLE_DATA)
+                .restaurantId(3L)
                 .build();
 
         User user = UserDataMapper.toDomain(userData);

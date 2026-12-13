@@ -21,7 +21,8 @@ class DomainExceptionTest {
                 Named.of("AlreadyExistsException", AlreadyExistsException::new),
                 Named.of("NotFoundException", NotFoundException::new),
                 Named.of("MissingConfigurationException", MissingConfigurationException::new),
-                Named.of("InvalidCredentialsException", InvalidCredentialsException::new)
+                Named.of("InvalidCredentialsException", InvalidCredentialsException::new),
+                Named.of("ForbiddenOperationException", ForbiddenOperationException::new)
         );
     }
 
@@ -31,7 +32,8 @@ class DomainExceptionTest {
                 Named.of("AlreadyExistsException", AlreadyExistsException::new),
                 Named.of("NotFoundException", NotFoundException::new),
                 Named.of("MissingConfigurationException", MissingConfigurationException::new),
-                Named.of("InvalidCredentialsException", InvalidCredentialsException::new)
+                Named.of("InvalidCredentialsException", InvalidCredentialsException::new),
+                Named.of("ExternalServiceException", ExternalServiceException::new)
         );
     }
 

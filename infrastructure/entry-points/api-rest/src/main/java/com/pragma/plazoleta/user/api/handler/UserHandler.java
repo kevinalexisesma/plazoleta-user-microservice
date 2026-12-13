@@ -1,9 +1,11 @@
 package com.pragma.plazoleta.user.api.handler;
 
+import com.pragma.plazoleta.user.api.dto.CreateEmployeeRequest;
 import com.pragma.plazoleta.user.api.dto.CreateOwnerRequest;
 import com.pragma.plazoleta.user.api.mapper.UserRestMapper;
 import com.pragma.plazoleta.user.api.router.UserRouterRest;
 import com.pragma.plazoleta.user.model.user.User;
+import com.pragma.plazoleta.user.usecase.createemployee.CreateEmployeeUseCase;
 import com.pragma.plazoleta.user.usecase.createowner.CreateOwnerUseCase;
 import com.pragma.plazoleta.user.usecase.getuserbyid.GetUserByIdUseCase;
 import jakarta.servlet.ServletException;
@@ -25,6 +27,7 @@ public class UserHandler {
     private static final String INVALID_ID_MESSAGE = "The user id must be a number";
 
     private final CreateOwnerUseCase createOwnerUseCase;
+    private final CreateEmployeeUseCase createEmployeeUseCase;
     private final GetUserByIdUseCase getUserByIdUseCase;
 
     public ServerResponse createOwner(ServerRequest request) throws ServletException, IOException {
@@ -33,6 +36,16 @@ public class UserHandler {
 
         return ServerResponse.created(userLocation(savedOwner.getId()))
                 .body(UserRestMapper.toResponse(savedOwner));
+    }
+
+    public ServerResponse createEmployee(ServerRequest request) throws ServletException, IOException {
+        Long ownerId = AuthenticatedUserReader.readUserId(request);
+        CreateEmployeeRequest createEmployeeRequest = RequestBodyReader.readBody(request, CreateEmployeeRequest.class);
+        User savedEmployee = createEmployeeUseCase.createEmployee(
+                UserRestMapper.toDomain(createEmployeeRequest), ownerId);
+
+        return ServerResponse.created(userLocation(savedEmployee.getId()))
+                .body(UserRestMapper.toResponse(savedEmployee));
     }
 
     public ServerResponse getUserById(ServerRequest request) {

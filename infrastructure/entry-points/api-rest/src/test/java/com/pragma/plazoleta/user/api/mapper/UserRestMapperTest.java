@@ -1,5 +1,6 @@
 package com.pragma.plazoleta.user.api.mapper;
 
+import com.pragma.plazoleta.user.api.dto.CreateEmployeeRequest;
 import com.pragma.plazoleta.user.api.dto.CreateOwnerRequest;
 import com.pragma.plazoleta.user.api.dto.UserResponse;
 import com.pragma.plazoleta.user.model.role.Role;
@@ -28,7 +29,29 @@ class UserRestMapperTest {
 
         assertThat(user)
                 .usingRecursiveComparison()
-                .ignoringFields("id", "role")
+                .ignoringFields("id", "role", "restaurantId")
+                .isEqualTo(request);
+        assertThat(user.getId()).isNull();
+        assertThat(user.getRole()).isNull();
+    }
+
+    @Test
+    void shouldMapEveryEmployeeRequestFieldToUserWithoutIdAndRole() {
+        CreateEmployeeRequest request = new CreateEmployeeRequest(
+                "Luis",
+                "Rojas",
+                "1090654321",
+                "+573005698326",
+                "luis.rojas@mail.com",
+                "secret123",
+                3L
+        );
+
+        User user = UserRestMapper.toDomain(request);
+
+        assertThat(user)
+                .usingRecursiveComparison()
+                .ignoringFields("id", "role", "birthDate")
                 .isEqualTo(request);
         assertThat(user.getId()).isNull();
         assertThat(user.getRole()).isNull();
@@ -46,6 +69,7 @@ class UserRestMapperTest {
                 .email("ana.diaz@mail.com")
                 .password("$2a$10$hashedSecret")
                 .role(Role.OWNER)
+                .restaurantId(3L)
                 .build();
 
         UserResponse response = UserRestMapper.toResponse(user);

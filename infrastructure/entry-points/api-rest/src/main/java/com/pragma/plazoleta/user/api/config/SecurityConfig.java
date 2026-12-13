@@ -45,6 +45,7 @@ public class SecurityConfig {
                         .requestMatchers(PUBLIC_PATHS).permitAll()
                         .requestMatchers(HttpMethod.POST, AuthRouterRest.LOGIN_PATH).permitAll()
                         .requestMatchers(HttpMethod.POST, UserRouterRest.OWNERS_PATH).hasAuthority(Role.ADMIN.name())
+                        .requestMatchers(HttpMethod.POST, UserRouterRest.EMPLOYEES_PATH).hasAuthority(Role.OWNER.name())
                         .requestMatchers(HttpMethod.GET, UserRouterRest.USER_BY_ID_PATH).hasAuthority(Role.ADMIN.name())
                         .anyRequest().denyAll())
                 .oauth2ResourceServer(resourceServer -> resourceServer

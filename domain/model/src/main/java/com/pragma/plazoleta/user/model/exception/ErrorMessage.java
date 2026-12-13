@@ -13,6 +13,9 @@ public enum ErrorMessage {
     ROLE_NOT_CONFIGURED("Role %s is not configured"),
     USER_UNDERAGE("The user must be at least %s years old"),
     USER_NOT_FOUND("User %s not found"),
+    USER_IS_NOT_RESTAURANT_OWNER("User %s is not the owner of restaurant %s"),
+    RESTAURANT_NOT_FOUND("Restaurant %s does not exist"),
+    FOOD_COURT_SERVICE_UNAVAILABLE("The food court service is not available"),
     INVALID_CREDENTIALS("Invalid credentials");
 
     private final String template;

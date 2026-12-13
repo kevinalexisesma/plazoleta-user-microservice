@@ -1,7 +1,10 @@
 package com.pragma.plazoleta.user.api.dto;
 
+import com.fasterxml.jackson.annotation.JsonInclude;
+
 import java.time.LocalDate;
 
+@JsonInclude(JsonInclude.Include.NON_NULL)
 public record UserResponse(
         Long id,
         String name,
@@ -10,6 +13,7 @@ public record UserResponse(
         String cellPhone,
         LocalDate birthDate,
         String email,
-        String role
+        String role,
+        Long restaurantId
 ) {
 }

@@ -15,12 +15,23 @@ spring:
     open-in-view: false
     hibernate:
       ddl-auto: "validate"
+  http:
+    clients:
+      connect-timeout: "2s"
+      read-timeout: "3s"
   mvc:
     problemdetails:
       enabled: true
+  jackson:
+    deserialization:
+      accept-float-as-int: false
 jwt:
   secret: "${JWT_SECRET}"
   expiration: "${JWT_EXPIRATION:1h}"
+adapter:
+  foodcourt:
+    url: "${FOODCOURT_API_URL:http://localhost:8082}"
+    restaurants-path: "${FOODCOURT_RESTAURANTS_PATH:/api/v1/restaurants}"
 springdoc:
   api-docs:
     enabled: "${API_DOCS_ENABLED:true}"
