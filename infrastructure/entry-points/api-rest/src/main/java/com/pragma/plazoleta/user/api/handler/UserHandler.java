@@ -2,6 +2,7 @@ package com.pragma.plazoleta.user.api.handler;
 
 import com.pragma.plazoleta.user.api.dto.CreateEmployeeRequest;
 import com.pragma.plazoleta.user.api.dto.CreateOwnerRequest;
+import com.pragma.plazoleta.user.api.error.ApiErrorMessage;
 import com.pragma.plazoleta.user.api.mapper.UserRestMapper;
 import com.pragma.plazoleta.user.api.router.UserRouterRest;
 import com.pragma.plazoleta.user.model.user.User;
@@ -23,8 +24,6 @@ import java.net.URI;
 @Component
 @RequiredArgsConstructor
 public class UserHandler {
-
-    private static final String INVALID_ID_MESSAGE = "The user id must be a number";
 
     private final CreateOwnerUseCase createOwnerUseCase;
     private final CreateEmployeeUseCase createEmployeeUseCase;
@@ -66,7 +65,8 @@ public class UserHandler {
         try {
             return Long.valueOf(id);
         } catch (NumberFormatException exception) {
-            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, INVALID_ID_MESSAGE, exception);
+            throw new ResponseStatusException(
+                    HttpStatus.BAD_REQUEST, ApiErrorMessage.INVALID_USER_ID.getMessage(), exception);
         }
     }
 }
