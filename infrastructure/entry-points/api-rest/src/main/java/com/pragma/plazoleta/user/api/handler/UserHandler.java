@@ -1,11 +1,13 @@
 package com.pragma.plazoleta.user.api.handler;
 
+import com.pragma.plazoleta.user.api.dto.CreateClientRequest;
 import com.pragma.plazoleta.user.api.dto.CreateEmployeeRequest;
 import com.pragma.plazoleta.user.api.dto.CreateOwnerRequest;
 import com.pragma.plazoleta.user.api.error.ApiErrorMessage;
 import com.pragma.plazoleta.user.api.mapper.UserRestMapper;
 import com.pragma.plazoleta.user.api.router.UserRouterRest;
 import com.pragma.plazoleta.user.model.user.User;
+import com.pragma.plazoleta.user.usecase.createclient.CreateClientUseCase;
 import com.pragma.plazoleta.user.usecase.createemployee.CreateEmployeeUseCase;
 import com.pragma.plazoleta.user.usecase.createowner.CreateOwnerUseCase;
 import com.pragma.plazoleta.user.usecase.getuserbyid.GetUserByIdUseCase;
@@ -27,6 +29,7 @@ public class UserHandler {
 
     private final CreateOwnerUseCase createOwnerUseCase;
     private final CreateEmployeeUseCase createEmployeeUseCase;
+    private final CreateClientUseCase createClientUseCase;
     private final GetUserByIdUseCase getUserByIdUseCase;
 
     public ServerResponse createOwner(ServerRequest request) throws ServletException, IOException {
@@ -45,6 +48,14 @@ public class UserHandler {
 
         return ServerResponse.created(userLocation(savedEmployee.getId()))
                 .body(UserRestMapper.toResponse(savedEmployee));
+    }
+
+    public ServerResponse createClient(ServerRequest request) throws ServletException, IOException {
+        CreateClientRequest createClientRequest = RequestBodyReader.readBody(request, CreateClientRequest.class);
+        User savedClient = createClientUseCase.createClient(UserRestMapper.toDomain(createClientRequest));
+
+        return ServerResponse.created(userLocation(savedClient.getId()))
+                .body(UserRestMapper.toResponse(savedClient));
     }
 
     public ServerResponse getUserById(ServerRequest request) {

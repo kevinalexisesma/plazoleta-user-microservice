@@ -1,6 +1,7 @@
 package com.pragma.plazoleta.user.api.router;
 
 import com.pragma.plazoleta.user.api.config.OpenApiConfig;
+import com.pragma.plazoleta.user.api.dto.CreateClientRequest;
 import com.pragma.plazoleta.user.api.dto.CreateEmployeeRequest;
 import com.pragma.plazoleta.user.api.dto.CreateOwnerRequest;
 import com.pragma.plazoleta.user.api.dto.UserResponse;
@@ -33,6 +34,7 @@ public class UserRouterRest {
     public static final String USERS_PATH = "/api/v1/users";
     public static final String OWNERS_PATH = USERS_PATH + "/owners";
     public static final String EMPLOYEES_PATH = USERS_PATH + "/employees";
+    public static final String CLIENTS_PATH = USERS_PATH + "/clients";
     public static final String USER_BY_ID_PATH = USERS_PATH + "/{" + USER_ID_VARIABLE + "}";
 
     private static final String USERS_TAG = "Users";
@@ -183,6 +185,56 @@ public class UserRouterRest {
                     )
             ),
             @RouterOperation(
+                    path = CLIENTS_PATH,
+                    method = RequestMethod.POST,
+                    operation = @Operation(
+                            operationId = "createClient",
+                            summary = "Create a client account",
+                            tags = USERS_TAG,
+                            requestBody = @RequestBody(
+                                    required = true,
+                                    content = @Content(
+                                            mediaType = MediaType.APPLICATION_JSON_VALUE,
+                                            schema = @Schema(implementation = CreateClientRequest.class)
+                                    )
+                            ),
+                            responses = {
+                                    @ApiResponse(
+                                            responseCode = "201",
+                                            description = "Client created",
+                                            content = @Content(
+                                                    mediaType = MediaType.APPLICATION_JSON_VALUE,
+                                                    schema = @Schema(implementation = UserResponse.class)
+                                            )
+                                    ),
+                                    @ApiResponse(
+                                            responseCode = "400",
+                                            description = "Invalid client data or malformed request body",
+                                            content = @Content(
+                                                    mediaType = MediaType.APPLICATION_PROBLEM_JSON_VALUE,
+                                                    schema = @Schema(implementation = ProblemDetail.class)
+                                            )
+                                    ),
+                                    @ApiResponse(
+                                            responseCode = "409",
+                                            description = "Email or identity document already registered",
+                                            content = @Content(
+                                                    mediaType = MediaType.APPLICATION_PROBLEM_JSON_VALUE,
+                                                    schema = @Schema(implementation = ProblemDetail.class)
+                                            )
+                                    ),
+                                    @ApiResponse(
+                                            responseCode = "500",
+                                            description = "Unexpected error",
+                                            content = @Content(
+                                                    mediaType = MediaType.APPLICATION_PROBLEM_JSON_VALUE,
+                                                    schema = @Schema(implementation = ProblemDetail.class)
+                                            )
+                                    )
+                            }
+                    )
+            ),
+            @RouterOperation(
                     path = USER_BY_ID_PATH,
                     method = RequestMethod.GET,
                     operation = @Operation(
@@ -254,6 +306,7 @@ public class UserRouterRest {
         return route()
                 .POST(OWNERS_PATH, userHandler::createOwner)
                 .POST(EMPLOYEES_PATH, userHandler::createEmployee)
+                .POST(CLIENTS_PATH, userHandler::createClient)
                 .GET(USER_BY_ID_PATH, userHandler::getUserById)
                 .onError(Exception.class, globalErrorHandler::handle)
                 .build();

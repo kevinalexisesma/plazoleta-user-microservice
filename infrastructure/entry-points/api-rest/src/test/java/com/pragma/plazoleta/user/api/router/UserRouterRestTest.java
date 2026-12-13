@@ -8,6 +8,7 @@ import com.pragma.plazoleta.user.model.exception.MissingConfigurationException;
 import com.pragma.plazoleta.user.model.exception.NotFoundException;
 import com.pragma.plazoleta.user.model.role.Role;
 import com.pragma.plazoleta.user.model.user.User;
+import com.pragma.plazoleta.user.usecase.createclient.CreateClientUseCase;
 import com.pragma.plazoleta.user.usecase.createemployee.CreateEmployeeUseCase;
 import com.pragma.plazoleta.user.usecase.createowner.CreateOwnerUseCase;
 import com.pragma.plazoleta.user.usecase.getuserbyid.GetUserByIdUseCase;
@@ -64,6 +65,9 @@ class UserRouterRestTest {
     private CreateEmployeeUseCase createEmployeeUseCase;
 
     @Mock
+    private CreateClientUseCase createClientUseCase;
+
+    @Mock
     private GetUserByIdUseCase getUserByIdUseCase;
 
     @Captor
@@ -73,7 +77,8 @@ class UserRouterRestTest {
 
     @BeforeEach
     void setUp() {
-        UserHandler userHandler = new UserHandler(createOwnerUseCase, createEmployeeUseCase, getUserByIdUseCase);
+        UserHandler userHandler = new UserHandler(
+                createOwnerUseCase, createEmployeeUseCase, createClientUseCase, getUserByIdUseCase);
         UserRouterRest userRouterRest = new UserRouterRest();
         mockMvc = MockMvcBuilders
                 .routerFunctions(userRouterRest.userRoutes(userHandler, new GlobalErrorHandler()))
