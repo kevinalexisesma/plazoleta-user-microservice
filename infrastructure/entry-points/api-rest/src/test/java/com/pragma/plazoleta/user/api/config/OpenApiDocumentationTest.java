@@ -3,6 +3,7 @@ package com.pragma.plazoleta.user.api.config;
 import com.pragma.plazoleta.user.api.error.GlobalErrorHandler;
 import com.pragma.plazoleta.user.api.error.SecurityErrorHandler;
 import com.pragma.plazoleta.user.api.handler.AuthHandler;
+import com.pragma.plazoleta.user.api.handler.RequestBodyReader;
 import com.pragma.plazoleta.user.api.handler.UserHandler;
 import com.pragma.plazoleta.user.api.router.AuthRouterRest;
 import com.pragma.plazoleta.user.api.router.UserRouterRest;
@@ -129,6 +130,7 @@ class OpenApiDocumentationTest {
             UserHandler.class,
             AuthRouterRest.class,
             AuthHandler.class,
+            RequestBodyReader.class,
             GlobalErrorHandler.class,
             SecurityErrorHandler.class,
             SecurityConfig.class,
