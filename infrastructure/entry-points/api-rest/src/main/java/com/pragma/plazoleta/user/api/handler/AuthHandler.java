@@ -16,9 +16,10 @@ import java.io.IOException;
 public class AuthHandler {
 
     private final LoginUseCase loginUseCase;
+    private final RequestBodyReader requestBodyReader;
 
     public ServerResponse login(ServerRequest request) throws ServletException, IOException {
-        LoginRequest loginRequest = RequestBodyReader.readBody(request, LoginRequest.class);
+        LoginRequest loginRequest = requestBodyReader.readBody(request, LoginRequest.class);
         String token = loginUseCase.login(loginRequest.email(), loginRequest.password());
 
         return ServerResponse.ok()

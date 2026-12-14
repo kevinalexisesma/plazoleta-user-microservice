@@ -1,6 +1,7 @@
 package com.pragma.plazoleta.user.api.router;
 
 import com.pragma.plazoleta.user.api.error.GlobalErrorHandler;
+import com.pragma.plazoleta.user.api.handler.RequestBodyReader;
 import com.pragma.plazoleta.user.api.handler.UserHandler;
 import com.pragma.plazoleta.user.model.exception.AlreadyExistsException;
 import com.pragma.plazoleta.user.model.exception.DomainValidationException;
@@ -12,6 +13,7 @@ import com.pragma.plazoleta.user.usecase.createclient.CreateClientUseCase;
 import com.pragma.plazoleta.user.usecase.createemployee.CreateEmployeeUseCase;
 import com.pragma.plazoleta.user.usecase.createowner.CreateOwnerUseCase;
 import com.pragma.plazoleta.user.usecase.getuserbyid.GetUserByIdUseCase;
+import jakarta.validation.Validation;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -77,8 +79,10 @@ class UserRouterRestTest {
 
     @BeforeEach
     void setUp() {
+        RequestBodyReader requestBodyReader = new RequestBodyReader(
+                Validation.buildDefaultValidatorFactory().getValidator());
         UserHandler userHandler = new UserHandler(
-                createOwnerUseCase, createEmployeeUseCase, createClientUseCase, getUserByIdUseCase);
+                createOwnerUseCase, createEmployeeUseCase, createClientUseCase, getUserByIdUseCase, requestBodyReader);
         UserRouterRest userRouterRest = new UserRouterRest();
         mockMvc = MockMvcBuilders
                 .routerFunctions(userRouterRest.userRoutes(userHandler, new GlobalErrorHandler()))

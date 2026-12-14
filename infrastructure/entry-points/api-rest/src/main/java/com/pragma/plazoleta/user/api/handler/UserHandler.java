@@ -31,9 +31,10 @@ public class UserHandler {
     private final CreateEmployeeUseCase createEmployeeUseCase;
     private final CreateClientUseCase createClientUseCase;
     private final GetUserByIdUseCase getUserByIdUseCase;
+    private final RequestBodyReader requestBodyReader;
 
     public ServerResponse createOwner(ServerRequest request) throws ServletException, IOException {
-        CreateOwnerRequest createOwnerRequest = RequestBodyReader.readBody(request, CreateOwnerRequest.class);
+        CreateOwnerRequest createOwnerRequest = requestBodyReader.readBody(request, CreateOwnerRequest.class);
         User savedOwner = createOwnerUseCase.createOwner(UserRestMapper.toDomain(createOwnerRequest));
 
         return ServerResponse.created(userLocation(savedOwner.getId()))
@@ -42,7 +43,7 @@ public class UserHandler {
 
     public ServerResponse createEmployee(ServerRequest request) throws ServletException, IOException {
         Long ownerId = AuthenticatedUserReader.readUserId(request);
-        CreateEmployeeRequest createEmployeeRequest = RequestBodyReader.readBody(request, CreateEmployeeRequest.class);
+        CreateEmployeeRequest createEmployeeRequest = requestBodyReader.readBody(request, CreateEmployeeRequest.class);
         User savedEmployee = createEmployeeUseCase.createEmployee(
                 UserRestMapper.toDomain(createEmployeeRequest), ownerId);
 
@@ -51,7 +52,7 @@ public class UserHandler {
     }
 
     public ServerResponse createClient(ServerRequest request) throws ServletException, IOException {
-        CreateClientRequest createClientRequest = RequestBodyReader.readBody(request, CreateClientRequest.class);
+        CreateClientRequest createClientRequest = requestBodyReader.readBody(request, CreateClientRequest.class);
         User savedClient = createClientUseCase.createClient(UserRestMapper.toDomain(createClientRequest));
 
         return ServerResponse.created(userLocation(savedClient.getId()))
