@@ -276,7 +276,7 @@ public class UserRouterRest {
                                     ),
                                     @ApiResponse(
                                             responseCode = "403",
-                                            description = "The caller is not an administrator",
+                                            description = "The caller is not an administrator or an employee",
                                             content = @Content(
                                                     mediaType = MediaType.APPLICATION_PROBLEM_JSON_VALUE,
                                                     schema = @Schema(implementation = ProblemDetail.class)
