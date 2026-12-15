@@ -47,7 +47,8 @@ public class SecurityConfig {
                                 HttpMethod.POST, AuthRouterRest.LOGIN_PATH, UserRouterRest.CLIENTS_PATH).permitAll()
                         .requestMatchers(HttpMethod.POST, UserRouterRest.OWNERS_PATH).hasAuthority(Role.ADMIN.name())
                         .requestMatchers(HttpMethod.POST, UserRouterRest.EMPLOYEES_PATH).hasAuthority(Role.OWNER.name())
-                        .requestMatchers(HttpMethod.GET, UserRouterRest.USER_BY_ID_PATH).hasAuthority(Role.ADMIN.name())
+                        .requestMatchers(HttpMethod.GET, UserRouterRest.USER_BY_ID_PATH)
+                        .hasAnyAuthority(Role.ADMIN.name(), Role.EMPLOYEE.name())
                         .anyRequest().denyAll())
                 .oauth2ResourceServer(resourceServer -> resourceServer
                         .jwt(jwt -> jwt.jwtAuthenticationConverter(jwtAuthenticationConverter()))
