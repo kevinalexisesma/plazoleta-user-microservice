@@ -21,6 +21,7 @@ import java.time.Instant;
 public class JwtTokenGenerator implements TokenGenerator {
 
     private static final String ROLE_CLAIM = "role";
+    private static final String RESTAURANT_ID_CLAIM = "restaurantId";
     private static final String HMAC_SHA256 = "HmacSHA256";
     private static final MacAlgorithm SIGNATURE_ALGORITHM = MacAlgorithm.HS256;
 
@@ -38,14 +39,16 @@ public class JwtTokenGenerator implements TokenGenerator {
     @Override
     public String generate(User user) {
         Instant issuedAt = Instant.now();
-        JwtClaimsSet claims = JwtClaimsSet.builder()
+        JwtClaimsSet.Builder claims = JwtClaimsSet.builder()
                 .subject(String.valueOf(user.getId()))
                 .claim(ROLE_CLAIM, user.getRole().name())
                 .issuedAt(issuedAt)
-                .expiresAt(issuedAt.plus(expiration))
-                .build();
+                .expiresAt(issuedAt.plus(expiration));
+        if (user.getRestaurantId() != null) {
+            claims.claim(RESTAURANT_ID_CLAIM, user.getRestaurantId());
+        }
         JwsHeader header = JwsHeader.with(SIGNATURE_ALGORITHM).build();
 
-        return jwtEncoder.encode(JwtEncoderParameters.from(header, claims)).getTokenValue();
+        return jwtEncoder.encode(JwtEncoderParameters.from(header, claims.build())).getTokenValue();
     }
 }
